@@ -22,6 +22,9 @@ It needs iOS 16.4 or newer.
 - **Locks** keep a control, section or part as it is. Anything you edit by hand is held too.
 - **Touch and hold** a control to release or reset it.
 - **Arrows** beside Play go back and forward through results. **Keep** saves one.
+- **Timeline** sets which parts play when. Drag across a row to switch blocks on or off, or randomize the whole form.
+- **Mixer** puts every volume and duck side by side. Tap a part's name for its pan, low cut, width and recovery.
+- **Distant dub**, on the Song tab, is a dark ready-made starting point.
 - **Save setup** and **Open setup** move everything, sounds and effects included, to and from the auto-pilot plugin as a file.
 - **Send MIDI** shares the pattern as a MIDI file, for example to Ableton Live.
 
@@ -34,6 +37,7 @@ These are the finished app files, ready to host as they are. There is nothing to
 | `index.html`, `style.css`, `phone.css` | The screen and its layout |
 | `app.js`, `phone.js`, `bridge.js` | Controls and touch |
 | `song.js`, `songbar.js` | Measuring a reference song |
+| `arrange.js` | The timeline and mixer |
 | `engine.js`, `engine-worker.js`, `speaker.js` | The sound engine, compiled from C++, and playback |
 | `sw.js`, `manifest.webmanifest`, icons | Offline storage and the home screen icon |
 

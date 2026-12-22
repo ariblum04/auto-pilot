@@ -16,7 +16,7 @@ function renderSong() {
   songMade = made;
   const file = '<input type="file" id="songFile" accept="audio/*,.mp3,.wav,.aif,.aiff,.m4a,.flac,.autopilot,.json" hidden>';
   if (songBusy) songBox.innerHTML = `<div class="ask"><b>Listening to ${esc(songBusy.name)}</b><div class="dial"><div class="code" style="width:420px"><i style="--x:${songBusy.done}%"></i></div><b>${songBusy.done}</b></div></div>`;
-  else if (!s) songBox.innerHTML = `<div class="ask"><b>Drop a song here to randomize from it</b><button class="go" id="songPick">Choose a file</button><span>${esc(songNote || "Its pace, key, rhythm, energy and texture become the base. It's measured on this computer.")}</span></div>${file}`;
+  else if (!s) songBox.innerHTML = `<div class="ask"><b>Drop a song here to randomize from it</b><button class="go" id="songPick">Choose a file</button><span>${esc(songNote || "Its pace, key, energy and texture become the base, measured on this computer.")}</span><button class="quiet" data-act="distant" data-tip="A dark, far-off starting point measured from Bamboo Pillars: the atmosphere swells on every kick. Back undoes it.">Distant dub</button></div>${file}`;
   else {
     const mode = s.modes.indexOf(Math.max(...s.modes)), all = s.a === 0 && s.b >= songUnits.units.length, sec = q => songTime(q / songUnits.units.length * s.secs);
     songBox.innerHTML = `<div class="who"><b data-tip="${esc(s.name)}">${esc(s.name)}</b><span>${esc(songNote) || (all ? "Whole song" : `${sec(s.a)} to ${sec(s.b)}`)}</span>

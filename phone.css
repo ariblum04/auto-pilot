@@ -22,7 +22,7 @@
 .phone main > section { display: none; padding: 8px; }
 .phone [data-tab=main] :is(#style, #space, #history, #output), .phone [data-tab=song] #song, .phone [data-tab=harmony] #harmony, .phone [data-tab=pattern] #pattern, .phone [data-tab=sound] #sound, .phone [data-tab=effects] #effects, .phone [data-tab=movement] #movement { display: flex; }
 .phone main > section { flex: none; } .phone :is(#song, #harmony, #pattern, #sound, #effects, #movement) { min-height: 100%; }
-.phone #output { flex: 1 0 60px; gap: 4px; } .phone [data-tab=main] main > section { gap: 6px; }
+.phone #output { flex: 1 0 48px; gap: 4px; } .phone [data-tab=main] main > section { gap: 6px; }
 
 .phone .bar { height: auto; min-height: 36px; gap: 8px; flex-wrap: nowrap; }
 .phone :is(#pattern, #sound, #effects, #movement) .bar h2 { display: none; }
@@ -51,6 +51,7 @@
 .phone #songMap { flex: 1 1 90px; width: 100%; min-height: 90px; }
 .phone #song .facts { grid-template-columns: 1fr 1fr; } .phone #song .facts > div { height: 36px; justify-content: flex-start; gap: 8px; } .phone #song .half .quiet { height: 36px; padding: 0 10px; font-size: 13px; }
 .phone #song .meters { gap: 10px 16px; } .phone .sm { font-size: 12px; } .phone .sm span { width: 52px; } .phone .sm .code { height: 16px; }
+.phone #song .ask .quiet { height: 40px; }
 .phone #song > .go { height: 44px; flex: none; font-size: 15px; }
 
 .phone #harmony .key { flex-wrap: wrap; } .phone #keys { flex: 1 0 100%; height: 44px; } .phone #keys button { font-size: 12px; }
@@ -64,21 +65,33 @@
 .phone #gridnames { inset: 0 auto 0 0; width: 56px; background: var(--panel); pointer-events: none; }
 
 .phone #sound .pic { min-height: 56px; } .phone #movement .pic { min-height: 90px; }
-.phone #effects .blocks { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr auto; gap: 8px; }
-.phone .block { border: 0; padding: 0; gap: 4px; } .phone .block .pic { height: auto; min-height: 30px; flex: 1; } .phone .block h3 { height: 26px; } .phone .block h3 .ic { width: 34px; height: 26px; }
+.phone #effects .blocks { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr auto; gap: 5px 8px; }
+.phone .block { border: 0; padding: 0; gap: 4px; } .phone .block .pic { height: auto; min-height: 24px; flex: 1; } .phone .block h3 { height: 22px; } .phone .block h3 .ic { width: 36px; height: 24px; }
 .phone [data-block=filter] { grid-column: 1 / 3; } .phone [data-block=filter] .tiles { --n: 3 !important; }
 .phone [data-block=delay] { grid-column: 1 / 3; grid-row: 3; } .phone [data-block=delay] .tiles { --n: 4 !important; }
 .phone [data-block=drive] .tiles, .phone [data-block=reverb] .tiles { --n: 2 !important; }
 
-.phone #actions { display: flex; gap: 6px; height: 48px; } .phone #actions > button { height: 48px; font-size: 14px; border-radius: 6px; }
+.phone #actions { display: flex; gap: 6px; height: 44px; } .phone #actions > button { height: 44px; font-size: 14px; border-radius: 6px; }
 .phone #actions .play { width: 62px; border: 1px solid var(--ink); display: grid; place-items: center; } .phone #actions .play svg { width: 18px; fill: currentColor; stroke: none; } .phone #actions .play[aria-pressed=true] { background: var(--accent); }
 .phone #actions > .quiet { width: 52px; padding: 0; display: grid; place-items: center; } .phone #actions .quiet svg { width: 22px; stroke-width: 1.7; }
 .phone #stepEdit .l { letter-spacing: -.05em; padding-right: 0; }
 .phone #actions #randall { flex: 1; font-size: 16px; }
-.phone #tabs { display: grid; grid-template-columns: repeat(7, auto); gap: 2px; } .phone #tabs button { height: 40px; padding: 0 4px; font-size: 12px; letter-spacing: -.05em; border-radius: 5px; color: var(--dim); } .phone #tabs button[aria-pressed=true] { background: var(--panel); color: var(--ink); box-shadow: inset 0 2px 0 var(--ink); }
+.phone #tabs { display: grid; grid-template-columns: repeat(20, 1fr); gap: 2px; } .phone #tabs button { grid-column: span 4; height: 34px; font-size: 13px; letter-spacing: -.03em; border-radius: 5px; color: var(--dim); } .phone #tabs button:nth-child(n+6) { grid-column: span 5; } .phone #tabs button[aria-pressed=true] { background: var(--panel); color: var(--ink); box-shadow: inset 0 2px 0 var(--ink); }
 
 .phone #menu { max-height: 60vh; -webkit-overflow-scrolling: touch; } .phone #menu button { padding: 12px 14px; font-size: 15px; min-width: 170px; }
 .phone .go:hover { background: var(--ink); color: var(--bg); box-shadow: none; } .phone .go:active { background: var(--accent); color: var(--ink); }
+/* Timeline and mixer. */
+.phone body[data-tab=timeline] #app #timeline, .phone body[data-tab=mixer] #app #mixer { display: flex; min-height: 100%; }
+.phone body:is([data-tab=timeline], [data-tab=mixer]) #partbar { display: none; }
+.phone #timeline .bar { flex-wrap: wrap; } .phone #timeline .bar h2 { display: none; } .phone #timeline .bar .quiet { padding: 0 8px; } .phone #timeline .bar .go { flex: 1; } .phone #timeline #timeLoop { min-width: 86px; } .phone #timeline #timeOn { order: -1; min-width: 46px; }
+.phone #timeline .steps { order: 1; flex: 1 0 calc(50% - 4px); justify-content: space-between; } .phone #timeline .quiet[aria-pressed=true] { color: var(--ink); } .phone #timeLong { order: 2; width: 100%; margin: 0; font-size: 12px; }
+.phone #timeMap { touch-action: none; }
+.phone #mixer { position: relative; padding-bottom: 62px; } .phone #mixer > .bar { display: none; }
+.phone .strips { gap: 4px; } .phone .strip { padding: 5px 0 0; gap: 5px; border: 0; border-radius: 4px; } .phone .strip.on { background: var(--accent); }
+.phone .strip .head { flex: none; flex-direction: column; height: 88px; gap: 4px; } .phone .strip .head .name { flex: none; width: 100%; height: 20px; line-height: 20px; text-align: center; font-size: 11.5px; letter-spacing: -.05em; text-overflow: clip; } .phone .strip .head .ic { width: calc(100% - 6px); height: 30px; font-size: 13px; }
+.phone .strip .faders { grid-template: minmax(0, 1.25fr) minmax(0, 1fr) / 1fr; gap: 4px; padding: 0 2px 2px; } .phone .strip .fader { height: auto; padding: 5px 0 0 4px; } .phone .strip .fader .l { font-size: 10.5px; padding: 0; letter-spacing: -.04em; } .phone .strip .fader .v { font-size: 12.5px; } .phone .strip .fader .unit, .phone .fader.none p { display: none; }
+.phone .tile.fader .t { top: 42px; bottom: 7px; left: 7px; right: 7px; height: auto; } .phone .strip .fader .k:not(.on) { display: none; } .phone .strip .fader .k { padding: 3px 3px 0 0; }
+.phone .strip > .tiles { display: none; } .phone .strip.on > .tiles { display: grid; --n: 4 !important; position: absolute; left: 8px; right: 8px; bottom: 8px; } .phone .strip .tiles .tile { height: 48px; padding-top: 6px; } .phone .strip .tiles .v { font-size: 15px; line-height: 18px; }
 /* Sideways, the sections scroll and everything else stays put. */
 @media (orientation: landscape) { .phone #partbar { display: none; } .phone :is(#song, #harmony, #pattern, #sound, #effects, #movement) { min-height: 400px; } }
-@media (max-width: 350px) { .phone #partbar .quiet { padding: 0 7px; } .phone #partbar .go { font-size: 11.5px; letter-spacing: -.04em; } .phone #actions > .quiet { width: 42px; } .phone #actions .play { width: 50px; } .phone #actions #randall { font-size: 14px; padding: 0 6px; } .phone #space .bar h2 { font-size: 11px; letter-spacing: -.05em; } .phone #space .bar .go { padding: 0 8px; } .phone #tabs button { padding: 0 1px; font-size: 11px; } }
+@media (max-width: 350px) { .phone #partbar .quiet { padding: 0 7px; } .phone #partbar .go { font-size: 11.5px; letter-spacing: -.04em; } .phone #actions > .quiet { width: 42px; } .phone #actions .play { width: 50px; } .phone #actions #randall { font-size: 14px; padding: 0 6px; } .phone #space .bar h2 { font-size: 11px; letter-spacing: -.05em; } .phone #space .bar .go { padding: 0 8px; }  }

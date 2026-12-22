@@ -163,3 +163,20 @@ section.locked { background: repeating-linear-gradient(135deg, rgb(113 90 90 / .
 #song .facts { width: 128px; flex: none; display: grid; gap: 4px; } #song .facts > div { display: flex; align-items: center; justify-content: space-between; height: 24px; white-space: nowrap; } #song .num { font-size: 17px; }
 #song .half { display: flex; gap: 3px; } #song .half .quiet { height: 18px; padding: 0 4px; font-size: 11px; } #song .hint { color: var(--dim); font-size: 10px; }
 #song .meters { width: 330px; flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 3px 14px; } .sm { display: flex; align-items: center; gap: 6px; font-size: 11px; } .sm span { width: 48px; color: var(--dim); } .sm .code { flex: 1; height: 11px; position: relative; background: repeating-linear-gradient(90deg, var(--faint) 0 1.5px, transparent 1.5px 4px); } .sm .code i { position: absolute; inset: 0 auto 0 0; width: var(--x); background: repeating-linear-gradient(90deg, var(--ink) 0 1.5px, var(--panel) 1.5px 4px); } .sm b { width: 21px; text-align: right; font-weight: 500; }
+
+/* The Arrange page: timeline and mixer. */
+#app:not([data-page=arrange]) :is(#timeline, #mixer) { display: none; }
+#app[data-page=arrange] main > section:not(#timeline, #mixer) { display: none; } #app[data-page=arrange] main { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) 356px; }
+#page button { padding: 0 8px; }
+#timeline .quiet[aria-pressed=true] { background: var(--accent); } #timeline #timeOn { min-width: 42px; } #timeline #timeLoop { min-width: 92px; } #timeline .steps span { min-width: 66px; } #timeLong { margin-right: 6px; }
+#timeline .pic { min-height: 180px; } #timeline.idle .pic { opacity: .45; } #timeMap { cursor: cell; }
+.strips { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.strip { display: flex; flex-direction: column; gap: 6px; min-height: 0; padding: 7px; border: 1px solid var(--line); border-radius: 4px; } .strip.on { border-color: var(--ink); } .strip.off .faders { opacity: .5; }
+.strip .head { display: flex; align-items: center; gap: 2px; height: 20px; } .strip .name { flex: 1; text-align: left; font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.strip .faders { overflow: hidden; grid-template-rows: minmax(0, 1fr); flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .strip > .tiles { flex: none; gap: 4px; } .strip .tiles .tile { height: 38px; padding-top: 3px; } .strip .tiles .v { font-size: 12.5px; line-height: 15px; }
+.fader em { position: absolute; left: -4px; right: -4px; bottom: 33.3%; height: 2px; background: var(--accent); box-shadow: 0 0 0 1px var(--panel); } .fader.held em { background: var(--bg); }
+.fader { height: auto !important; cursor: ns-resize; } .fader .v { position: relative; z-index: 1; } .fader.none { padding: 5px 6px; font-size: 10.5px; color: var(--dim); } .fader.none p { margin: 6px 0 0; line-height: 1.35; }
+.tile.fader .t { top: 42px; bottom: 7px; left: 8px; right: 8px; height: auto; background: repeating-linear-gradient(0deg, var(--faint) 0 1.5px, transparent 1.5px 5px); }
+.tile.fader .t i { inset: auto 0 0 0; width: auto; height: var(--x); background: repeating-linear-gradient(0deg, var(--ink) 0 1.5px, var(--panel) 1.5px 5px); border-top: 3px solid var(--ink); transition: none; }
+.tile.fader .t u { position: absolute; right: 0; bottom: 0; width: 7px; height: var(--m, 0); background: var(--ink); box-shadow: 0 0 0 2px var(--panel); }
+#top { gap: 8px; } #top .brand { margin-right: 0; } #top .blend { width: 38px; } #top .profile { gap: 6px; } #pos { min-width: 50px; } #bpm { min-width: 76px; } #top .transport { gap: 9px; } #top .limit { gap: 6px; } #top .limit .code { width: 48px; } #top .limit b { width: 32px; }

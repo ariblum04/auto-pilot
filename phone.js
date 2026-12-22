@@ -31,14 +31,14 @@
   addEventListener("click", e => { if (swallow && !e.target.closest("#menu")) { swallow = false; e.stopPropagation(); e.preventDefault(); } }, true);
 
   if (small) {
-    const TABS = [["main", "Main"], ["song", "Song"], ["harmony", "Harmony"], ["pattern", "Pattern"], ["sound", "Sound"], ["effects", "Effects"], ["movement", "Move"]];
+    const TABS = [["main", "Main"], ["song", "Song"], ["timeline", "Timeline"], ["mixer", "Mixer"], ["harmony", "Harmony"], ["pattern", "Pattern"], ["sound", "Sound"], ["effects", "Effects"], ["movement", "Move"]];
     const SHORT = ["Kick", "Perc", "Bass", "Chords", "Lead", "Atmos"];
     let page = 0, shown = "", pages = 1;
     const tab = t => {
       document.body.dataset.tab = t;
       try { localStorage.setItem("auto-pilot-tab", t); } catch {}
       document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === t));
-      if (built >= 0) render();      // small pictures can only be drawn while they are on show
+      if (built >= 0) { render(); renderArrange(); }      // small pictures can only be drawn while they are on show
     };
 
     const arrange = () => {
@@ -118,9 +118,16 @@
       }
     }).observe(get("song"), { childList: true });
 
+    // Seven mixer strips side by side leave room for short names only.
+    new MutationObserver((_, o) => {
+      const names = document.querySelectorAll("#mixer .strip .name"); if (names.length < 7) return; o.disconnect();
+      names.forEach((b, k) => { b.setAttribute("aria-label", b.textContent); b.textContent = [...SHORT, "All"][k]; });
+      document.querySelectorAll("#mixer .fader .l").forEach(l => { if (l.textContent === "Volume") l.textContent = "Vol"; });
+    }).observe(get("mixer"), { childList: true });
+
     let barKey = "";
     const partbar = () => {
-      const mute = choiceOf(P("mute")) === 1, solo = !!(S.soloed >> part & 1), lock = !!S.partLock[part], key = `${part} ${mute} ${lock} ${S.soloed}`; if (key === barKey) return; barKey = key;
+      const mute = choiceOf(P("mute")) === 1, solo = !!(S.soloed >> part & 1), lock = !!S.partLock[part], key = `${part} ${mute} ${lock} ${S.soloed}`; if (key === barKey) return; barKey = key; renderArrange();
       get("partbar").innerHTML = `<button class="quiet" data-act="mute ${part}" aria-pressed="${mute}">Mute</button><button class="quiet" data-act="solopart ${part}" aria-pressed="${solo}">Solo</button><button class="quiet" data-act="lock part ${part}" aria-pressed="${lock}">Lock</button><button class="go" data-act="randpart ${part}">Randomize ${PARTS[part].toLowerCase()}</button>`;
       document.querySelectorAll("#parts > div").forEach((e, k) => e.classList.toggle("solo", !!(S.soloed >> k & 1)));
     };

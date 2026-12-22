@@ -29,6 +29,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 function show(i) {
   const d = def(i), x = real(i);
   if (d.choices) return choiceName(i);
+  // A part shows what the kick really takes from it, with the shared amount counted in.
+  if (d.name === "Duck" && i < G("duck")) return x < 0 ? `+${(-x * .08).toFixed(1)}<span class="unit">dB</span>` : Math.round(Math.min(1, x * real(G("duck")) / 1e4) * 100) + '<span class="unit">%</span>';
   if (d.unit === "Hz") return x >= 1000 ? (x / 1000).toFixed(x < 10000 ? 2 : 1) + '<span class="unit">kHz</span>' : Math.round(x) + '<span class="unit">Hz</span>';
   if (d.unit === "ms") return x >= 1000 ? (x / 1000).toFixed(2) + '<span class="unit">s</span>' : (x < 10 ? x.toFixed(1) : Math.round(x)) + '<span class="unit">ms</span>';
   if (d.unit === "s") return x.toFixed(x < 1 ? 2 : 1) + '<span class="unit">s</span>';
@@ -276,7 +278,7 @@ function targetOf(e) {
   if (d.recall) return "do:recall:" + d.recall;
   if (d.act?.startsWith("mute")) return "p:" + PARTS[+d.act.split(" ")[1]] + ".mute";
   if (d.act?.startsWith("lock p ")) return "do:lock:p:" + def(+d.act.slice(7)).id;
-  if (/^(rand|lock|keep|gohome|sethome|songbase|solopart)/.test(d.act || "")) return "do:" + d.act.replaceAll(" ", ":");
+  if (/^(rand|lock|keep|gohome|sethome|songbase|solopart|distant)/.test(d.act || "")) return "do:" + d.act.replaceAll(" ", ":");
   return null;
 }
 const learnable = e => { for (let n = e.closest?.("[data-t], [data-p], [data-dial], [data-dial2], [data-recall], [data-act]"); n; n = n.parentElement?.closest("[data-p]")) if (targetOf(n)) return n; return null; };
@@ -405,7 +407,7 @@ addEventListener("pointerdown", e => {
   if (S.learnOn && learnable(e.target)) { e.preventDefault(); return; }
   const t = e.target.closest(".tile, .dial, #grid, #bpm"); if (!t || e.target.closest(".k")) return;
   moved = false; const x0 = e.clientX, y0 = e.clientY, fine = () => 1;
-  const along = ev => ((ev.clientX - x0) - (ev.clientY - y0)) / scale / (ev.shiftKey ? 900 : 180) * fine();
+  const along = ev => ((ev.clientX - x0) - (ev.clientY - y0)) / scale / (ev.shiftKey ? 5 : 1) / (t.classList.contains("fader") ? t.querySelector(".t").clientHeight : 180) * fine();
   if (t.id === "grid") drag = gridDrag(e, t);
   else if (t.id === "bpm") { if (!Bridge.plugin) { const v = M.bpm; drag = ev => send(`tempo ${clamp(Math.round(v + along(ev) * 60), 30, 240)}`); } }
   else if (t.dataset.dial || t.dataset.dial2) { const c = t.querySelector(".code"), id = t.dataset.dial || t.dataset.dial2, go = ev => { const r = document.querySelector(`[data-dial="${id}"] .code, [data-dial2="${id}"] .code`).getBoundingClientRect(); setDial(id, (ev.clientX - r.left) / r.width); }; if (c.contains(e.target) || c === e.target) go(e); drag = go; }
@@ -517,12 +519,12 @@ function openMenu(at, kind, i) {
   let items, now, pick;
   if (kind === "key") { items = KEYS; now = S.key; pick = q => `key ${q}`; }
   else if (kind === "mode") { items = D.modes.map(m => m.name); now = S.mode; pick = q => `mode ${q}`; }
-  else if (kind === "profA" || kind === "profB") { items = D.profiles.map(p => `${p.name}  ${p.lo}\u2013${p.hi} BPM`); if (S.song) items.push(`Your song  ${Math.round(S.song.bpm)} BPM`); now = S[kind]; pick = q => kind === "profA" ? `prof ${q} ${S.profB} ${S.blend}` : `prof ${S.profA} ${q} ${S.blend}`; }
+  else if (kind === "profA" || kind === "profB") { items = D.profiles.map(p => `${p.name}  ${p.lo}\u2013${p.hi} BPM`); if (S.song) items.push(`Your song  ${Math.round(S.song.bpm)} BPM`); now = S[kind]; if (kind === "profA") items.push("Start again: distant dub"); pick = q => kind === "profA" && q === items.length - 1 ? "distant" : kind === "profA" ? `prof ${q} ${S.profB} ${S.blend}` : `prof ${S.profA} ${q} ${S.blend}`; }
   else { items = def(i).choices.split("|"); now = choiceOf(i); pick = q => `p ${i} ${(q + .5) / items.length}`; }
   const m = $("#menu"); menuFrom = at;
   m.innerHTML = items.map((t, q) => `<button role="option" data-pick="${q}" aria-selected="${q === now}"${t === "Sample" ? " disabled" : ""}>${esc(t)}${t === "Sample" ? " (needs a folder)" : ""}</button>`).join("");
   placeMenu(at);
-  m.onclick = e => { const o = e.target.closest("[data-pick]"); if (o && !o.disabled) { send(pick(+o.dataset.pick)); if (kind === "profA" && !Bridge.plugin) { const p = D.profiles[+o.dataset.pick] || { lo: S.song.bpm, hi: S.song.bpm }; send(`tempo ${Math.round((p.lo + p.hi) / 2)}`); } closeMenu(); } };
+  m.onclick = e => { const o = e.target.closest("[data-pick]"); if (o && !o.disabled) { send(pick(+o.dataset.pick)); if (kind === "profA" && !Bridge.plugin && +o.dataset.pick < items.length - 1) { const p = D.profiles[+o.dataset.pick] || { lo: S.song.bpm, hi: S.song.bpm }; send(`tempo ${Math.round((p.lo + p.hi) / 2)}`); } closeMenu(); } };
   m.querySelector("[aria-selected=true]")?.focus({ preventScroll: true });
 }
 function closeMenu() { const m = $("#menu"); if (!m.hidden) { m.hidden = true; menuFrom?.isConnected && menuFrom.focus({ preventScroll: true }); } }
@@ -546,6 +548,6 @@ addEventListener("resize", () => { fit(); render(); });
 
 Bridge.defs = d => { D = d; d.params.forEach((p, i) => { idx[p.id] = i; }); buildStatic(); };
 let first = true;
-Bridge.state = s => { S = s; if (first) { first = false; part = s.focus; fit(); requestAnimationFrame(frame); } render(); if (typeof renderSong === "function") renderSong(); };
-Bridge.meter = m => { M = m; if (typeof renderSong === "function") renderSong(); };
+Bridge.state = s => { S = s; if (first) { first = false; part = s.focus; fit(); requestAnimationFrame(frame); } render(); if (typeof renderSong === "function") renderSong(); if (typeof renderArrange === "function") renderArrange(); };
+Bridge.meter = m => { const bpm = M?.bpm; M = m; if (typeof renderSong === "function") renderSong(); if (bpm !== m.bpm && typeof renderArrange === "function") renderArrange(); };
 Bridge.start();

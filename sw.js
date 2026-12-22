@@ -1,6 +1,6 @@
 // Keeps the whole app on the phone, so it opens and plays with no connection.
-const CACHE = "auto-pilot-0d55941945c0";
-const FILES = ["./", "index.html", "style.css", "phone.css", "app.js", "song.js", "songbar.js", "phone.js", "bridge.js", "engine-worker.js", "engine.js",
+const CACHE = "auto-pilot-31be611fef48";
+const FILES = ["./", "index.html", "style.css", "phone.css", "app.js", "song.js", "songbar.js", "arrange.js", "phone.js", "bridge.js", "engine-worker.js", "engine.js",
   "speaker.js", "geist-mono.woff2", "manifest.webmanifest", "icon-180.png", "icon-512.png"];
 addEventListener("install", e => { skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" }))))); });
 addEventListener("activate", e => e.waitUntil((async () => {
