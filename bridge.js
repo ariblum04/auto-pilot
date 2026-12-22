@@ -58,3 +58,51 @@ const Phone = { note() {}, playing: false, midi: null, setup: null };
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { stay(); if (Phone.playing) ctx?.resume().catch(() => {}); } });
   addEventListener("pointerup", () => { if (Phone.playing && ctx && ctx.state !== "running") audio(); });
 }
+
+// Named setups, kept on this phone. The Wi-Fi page gives the same calls with the Mac's folder behind them;
+// file() and add() are only here, where setups travel as files.
+{
+  const LONGEST = 60;
+  const db = new Promise((ok, no) => {
+    const r = indexedDB.open("auto-pilot", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("setups", { keyPath: "id" });
+    r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+  });
+  const run = async (mode, work) => {
+    const d = await db;
+    return new Promise((ok, no) => { const t = d.transaction("setups", mode), r = work(t.objectStore("setups")); t.oncomplete = () => ok(r.result); t.onerror = t.onabort = () => no(t.error); });
+  };
+  const get = id => run("readonly", s => s.get(id)), put = async x => { await run("readwrite", s => s.put(x)); Phone.setups.changed?.(); return x.id; };
+  // The name goes near the start of the file, where the plugin looks for it.
+  const named = (text, name) => { const { app, name: old, ...rest } = JSON.parse(text); return JSON.stringify({ app, name, ...rest }); };
+  // What the list shows: the key, the tempo and a small picture of the pattern.
+  const looks = () => ({
+    key: `${KEYS[S.key]} ${D.modes[S.mode].name}`, bpm: Math.round(M.bpm),
+    g: S.pat.map(lanes => { let bits = 0; for (let i = 0; i < 16; i++) if (lanes.some(L => L.s[i % L.len][0])) bits |= 1 << i; return bits; }),
+  });
+  const fresh = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  const store = async (id, name) => put({ id, name, at: Date.now(), text: named(await Phone.exportSetup(), name), ...looks() });
+  const load = async (text, name) => { await takeSetup(new File([text], `${name}.autopilot`)); if (songNote) throw new Error(songNote); };
+
+  Phone.setups = {
+    changed: null,
+    // Names must also work as file names, so they leave out what a file name can't hold.
+    tidy: t => t.replace(/["\\/:\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, LONGEST).trim(),
+    list: async () => (await run("readonly", s => s.getAll())).sort((a, b) => b.at - a.at).map(({ text, ...x }) => x),
+    save: name => store(fresh(), name),
+    replace: async id => store(id, (await get(id)).name),
+    open: async id => { const x = await get(id); await load(x.text, x.name); },
+    rename: async (id, name) => { const x = await get(id); return put({ ...x, name, text: named(x.text, name) }); },
+    remove: async id => { await run("readwrite", s => s.delete(id)); Phone.setups.changed?.(); },
+    file: async id => { const { name, text } = await get(id); return { name, text }; },
+    // Opens a file from the plugin and adds it to the list. `free` turns its name into one that isn't taken.
+    add: async (f, free) => {
+      if (f.size > 8e6) throw new Error("That file is too big to be a setup. Nothing changed.");
+      const text = await f.text(); let j = null; try { j = JSON.parse(text); } catch {}
+      const { tidy } = Phone.setups, name = free(tidy(typeof j?.name === "string" ? j.name : "") || tidy(f.name.replace(/\.[a-z0-9]+$/i, "")) || "Setup");
+      await load(text, name);
+      await new Promise(ok => setTimeout(ok, 300));      // until the opened setup is on show
+      return put({ id: fresh(), name, at: Date.now(), text: named(text, name), ...looks() });
+    },
+  };
+}

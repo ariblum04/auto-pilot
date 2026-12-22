@@ -31,14 +31,14 @@
   addEventListener("click", e => { if (swallow && !e.target.closest("#menu")) { swallow = false; e.stopPropagation(); e.preventDefault(); } }, true);
 
   if (small) {
-    const TABS = [["main", "Main"], ["song", "Song"], ["timeline", "Timeline"], ["mixer", "Mixer"], ["harmony", "Harmony"], ["pattern", "Pattern"], ["sound", "Sound"], ["effects", "Effects"], ["movement", "Move"]];
+    const TABS = [["main", "Main"], ["song", "Song"], ["timeline", "Timeline"], ["mixer", "Mixer"], ["harmony", "Harmony"], ["pattern", "Pattern"], ["sound", "Sound"], ["effects", "Effects"], ["movement", "Move"], ["setups", "Setups"]];
     const SHORT = ["Kick", "Perc", "Bass", "Chords", "Lead", "Atmos"];
     let page = 0, shown = "", pages = 1;
     const tab = t => {
       document.body.dataset.tab = t;
       try { localStorage.setItem("auto-pilot-tab", t); } catch {}
       document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === t));
-      if (built >= 0) { render(); renderArrange(); }      // small pictures can only be drawn while they are on show
+      if (built >= 0) { render(); renderArrange(); Phone.showSetups?.(); }      // small pictures can only be drawn while they are on show
     };
 
     const arrange = () => {
@@ -55,22 +55,12 @@
       get("back").innerHTML = arrow("M8 4 3.5 8.5 8 13M4 8.5h8a4.5 4.5 0 0 1 0 9H9"); get("back").setAttribute("aria-label", "Back to the last result");
       get("fwd").innerHTML = arrow("M12 4l4.5 4.5L12 13M16 8.5H8a4.5 4.5 0 0 0 0 9h3"); get("fwd").setAttribute("aria-label", "Forward again");
       const style = get("style");
-      style.innerHTML = '<div id="files"><button class="quiet" id="savesetup">Save setup</button><button class="quiet" id="opensetup">Open setup</button><button class="quiet" id="sendmidi">Send MIDI</button></div><input type="file" id="setupFile" hidden>';
+      style.innerHTML = '<div id="files"><button class="quiet" id="savesetup">Save setup</button><button class="quiet" id="sendmidi">Send MIDI</button></div>';
       style.prepend(get("profile"), document.querySelector(".limit"));
       document.querySelector(".limit").after(get("view"));
       document.querySelector("#output h2").replaceWith(el("p", "offline"));
       get("sendmidi").addEventListener("click", e => { e.stopPropagation(); midiMenu(e.currentTarget); });
-      get("savesetup").addEventListener("click", async e => {
-        e.stopPropagation();
-        const d = new Date(), two = x => String(x).padStart(2, "0");
-        share(await Phone.exportSetup(), `auto-pilot ${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}-${two(d.getMinutes())}`, "autopilot", "application/octet-stream");
-      });
-      get("opensetup").addEventListener("click", e => { e.stopPropagation(); get("setupFile").click(); });
-      get("setupFile").addEventListener("change", async e => {
-        const f = e.target.files[0]; e.target.value = ""; if (!f) return;
-        if (f.size < 8e6) await takeSetup(f); else songNote = "That file is too big to be a setup. Nothing changed.";
-        Phone.note(songNote || `Opened ${f.name.replace(/\.[a-z]+$/i, "")}. The back arrow undoes it.`);
-      });
+      get("savesetup").addEventListener("click", e => { e.stopPropagation(); tab("setups"); get("setupName").focus(); });
       offline();
     };
     new MutationObserver((_, o) => { if (get("learn")) { o.disconnect(); arrange(); } }).observe(get("top"), { childList: true });
@@ -149,6 +139,7 @@
       try { if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (x) { if (x.name === "AbortError") return; }
       const a = el("a"); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
     };
+    Phone.share = share;
     const midiMenu = at => {
       showMenu(at, [["All six parts", []], ...PARTS.map(p => [p + " only", []])]);
       get("menu").onclick = async e => {

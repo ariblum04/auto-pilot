@@ -25,7 +25,7 @@ It needs iOS 16.4 or newer.
 - **Timeline** sets which parts play when. Drag across a row to switch blocks on or off, or randomize the whole form.
 - **Mixer** puts every volume and duck side by side. Tap a part's name for its pan, low cut, width and recovery.
 - **Distant dub**, on the Song tab, is a dark ready-made starting point.
-- **Save setup** and **Open setup** move everything, sounds and effects included, to and from the auto-pilot plugin as a file.
+- **Setups** keeps everything, sounds, effects and timeline included, under a name you choose. **Share to Ableton** sends a saved setup to the auto-pilot plugin as a file, and **Open a file from Ableton** brings one back.
 - **Send MIDI** shares the pattern as a MIDI file, for example to Ableton Live.
 
 ## What's here
