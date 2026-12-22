@@ -276,7 +276,7 @@ function targetOf(e) {
   if (d.recall) return "do:recall:" + d.recall;
   if (d.act?.startsWith("mute")) return "p:" + PARTS[+d.act.split(" ")[1]] + ".mute";
   if (d.act?.startsWith("lock p ")) return "do:lock:p:" + def(+d.act.slice(7)).id;
-  if (/^(rand|lock|keep|gohome|sethome)/.test(d.act || "")) return "do:" + d.act.replaceAll(" ", ":");
+  if (/^(rand|lock|keep|gohome|sethome|songbase)/.test(d.act || "")) return "do:" + d.act.replaceAll(" ", ":");
   return null;
 }
 const learnable = e => { for (let n = e.closest?.("[data-t], [data-p], [data-dial], [data-dial2], [data-recall], [data-act]"); n; n = n.parentElement?.closest("[data-p]")) if (targetOf(n)) return n; return null; };
@@ -326,7 +326,7 @@ function render() {
   document.querySelectorAll("[data-block]").forEach(b => b.classList.toggle("locked", !!S.blockLock[part][BLOCK[b.dataset.block]]));
   document.querySelectorAll("[data-held]").forEach(e => { const n = heldIn(e.dataset.held).count; e.hidden = !n; e.textContent = n + " held"; });
   // Top bar and parts
-  const opt = i => esc(D.profiles[i].name);
+  const opt = i => i < D.profiles.length ? esc(D.profiles[i].name) : "Your song";
   $("#profile").innerHTML = `<button class="pick" data-menu="profA" data-tip="Artist profile: what Randomize is likely to choose"><span>${opt(S.profA)}</span></button>
     <div class="dial blend" data-dial2="blend" tabindex="0" role="slider" aria-label="Blend between the two profiles" aria-valuenow="${Math.round(S.blend * 100)}" data-tip="Blend toward the second profile"><div class="code" style="width:100%"><i style="--x:${S.blend * 100}%"></i></div></div>
     <button class="pick" data-menu="profB"><span>${opt(S.profB)}</span></button>`;
@@ -517,12 +517,12 @@ function openMenu(at, kind, i) {
   let items, now, pick;
   if (kind === "key") { items = KEYS; now = S.key; pick = q => `key ${q}`; }
   else if (kind === "mode") { items = D.modes.map(m => m.name); now = S.mode; pick = q => `mode ${q}`; }
-  else if (kind === "profA" || kind === "profB") { items = D.profiles.map(p => `${p.name}  ${p.lo}\u2013${p.hi} BPM`); now = S[kind]; pick = q => kind === "profA" ? `prof ${q} ${S.profB} ${S.blend}` : `prof ${S.profA} ${q} ${S.blend}`; }
+  else if (kind === "profA" || kind === "profB") { items = D.profiles.map(p => `${p.name}  ${p.lo}\u2013${p.hi} BPM`); if (S.song) items.push(`Your song  ${Math.round(S.song.bpm)} BPM`); now = S[kind]; pick = q => kind === "profA" ? `prof ${q} ${S.profB} ${S.blend}` : `prof ${S.profA} ${q} ${S.blend}`; }
   else { items = def(i).choices.split("|"); now = choiceOf(i); pick = q => `p ${i} ${(q + .5) / items.length}`; }
   const m = $("#menu"); menuFrom = at;
   m.innerHTML = items.map((t, q) => `<button role="option" data-pick="${q}" aria-selected="${q === now}"${t === "Sample" ? " disabled" : ""}>${esc(t)}${t === "Sample" ? " (needs a folder)" : ""}</button>`).join("");
   placeMenu(at);
-  m.onclick = e => { const o = e.target.closest("[data-pick]"); if (o && !o.disabled) { send(pick(+o.dataset.pick)); if (kind === "profA" && !Bridge.plugin) { const p = D.profiles[+o.dataset.pick]; send(`tempo ${Math.round((p.lo + p.hi) / 2)}`); } closeMenu(); } };
+  m.onclick = e => { const o = e.target.closest("[data-pick]"); if (o && !o.disabled) { send(pick(+o.dataset.pick)); if (kind === "profA" && !Bridge.plugin) { const p = D.profiles[+o.dataset.pick] || { lo: S.song.bpm, hi: S.song.bpm }; send(`tempo ${Math.round((p.lo + p.hi) / 2)}`); } closeMenu(); } };
   m.querySelector("[aria-selected=true]")?.focus({ preventScroll: true });
 }
 function closeMenu() { const m = $("#menu"); if (!m.hidden) { m.hidden = true; menuFrom?.isConnected && menuFrom.focus({ preventScroll: true }); } }
@@ -535,16 +535,17 @@ addEventListener("pointerover", e => {
 
 // The plugin window and wide browser windows scale the whole face; narrow ones stack it.
 let scale = 1;
+const TALL = 880;
 function fit() {
   const wide = Bridge.plugin || innerWidth >= 1000, a = $("#app");
-  scale = wide ? (Bridge.plugin ? Math.min(innerWidth / 1200, innerHeight / 800) : Math.min(innerWidth / 1200, Math.max(innerHeight / 800, innerWidth / 1200 * .8))) : 1;
+  scale = wide ? (Bridge.plugin ? Math.min(innerWidth / 1200, innerHeight / TALL) : Math.min(innerWidth / 1200, Math.max(innerHeight / TALL, innerWidth / 1200 * .8))) : 1;
   a.style.transform = wide ? `scale(${scale})` : ""; a.style.marginLeft = wide ? Math.max(0, (innerWidth - 1200 * scale) / 2) + "px" : "";
-  document.body.style.height = wide ? 800 * scale + "px" : "";
+  document.body.style.height = wide ? TALL * scale + "px" : "";
 }
 addEventListener("resize", () => { fit(); render(); });
 
 Bridge.defs = d => { D = d; d.params.forEach((p, i) => { idx[p.id] = i; }); buildStatic(); };
 let first = true;
-Bridge.state = s => { S = s; if (first) { first = false; part = s.focus; fit(); requestAnimationFrame(frame); } render(); };
-Bridge.meter = m => { M = m; };
+Bridge.state = s => { S = s; if (first) { first = false; part = s.focus; fit(); requestAnimationFrame(frame); } render(); if (typeof renderSong === "function") renderSong(); };
+Bridge.meter = m => { M = m; if (typeof renderSong === "function") renderSong(); };
 Bridge.start();

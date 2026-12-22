@@ -31,7 +31,7 @@
   addEventListener("click", e => { if (swallow && !e.target.closest("#menu")) { swallow = false; e.stopPropagation(); e.preventDefault(); } }, true);
 
   if (small) {
-    const TABS = [["main", "Main"], ["harmony", "Harmony"], ["pattern", "Pattern"], ["sound", "Sound"], ["effects", "Effects"], ["movement", "Move"]];
+    const TABS = [["main", "Main"], ["song", "Song"], ["harmony", "Harmony"], ["pattern", "Pattern"], ["sound", "Sound"], ["effects", "Effects"], ["movement", "Move"]];
     const SHORT = ["Kick", "Perc", "Bass", "Chords", "Lead", "Atmos"];
     let page = 0, shown = "", pages = 1;
     const tab = t => {
@@ -96,6 +96,16 @@
 
     // The phone has one output, so the separate-output choice has nothing to do here.
     new MutationObserver(() => { const t = document.querySelector(`#sound [data-p="${P("out")}"]`); if (t) t.hidden = true; }).observe(get("sound"), { childList: true });
+
+    // The song section speaks of dropping files on a computer, and picks the whole song with a double-click.
+    new MutationObserver(() => {
+      const box = get("song"), b = box.querySelector(".ask b"), t = box.querySelector(".ask span"), row = box.querySelector(".who div");
+      if (b?.textContent.startsWith("Drop a song")) b.textContent = "Randomize from a song";
+      if (t?.textContent.includes("on this computer")) t.textContent = "Pick a file saved on your phone. Its pace, key, rhythm, energy and texture become the base. The file never leaves your phone.";
+      if (row && !get("songall") && S?.song && songUnits && !(S.song.a === 0 && S.song.b >= songUnits.units.length)) {
+        const all = el("button", "songall", "Whole song"); all.className = "quiet"; all.addEventListener("click", () => useSong(S.song.name, songUnits)); row.append(all);
+      }
+    }).observe(get("song"), { childList: true });
 
     let barKey = "";
     const partbar = () => {
