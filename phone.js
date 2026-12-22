@@ -124,7 +124,7 @@
 
     // The output picture is too low here for words, so the reason nothing sounds comes as a note.
     let quiet = "";
-    const silence = () => { const why = whyQuiet(); if (why === quiet) return; quiet = why; get("output").classList.toggle("why", !!why); if (why) Phone.note(why + "."); };
+    const silence = () => { const why = M?.run ? whyQuiet() : ""; if (why === quiet) return; quiet = why; get("output").classList.toggle("why", !!why); if (why) Phone.note(why + "."); };
 
     const loop = () => { requestAnimationFrame(loop); if (document.hidden || !get("partbar") || !S || !D) return; partbar(); steps(); silence(); };
     addEventListener("load", () => requestAnimationFrame(loop));
