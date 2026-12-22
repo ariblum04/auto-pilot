@@ -7,7 +7,7 @@ Six parts (kick, percussion, bass, chords, lead, atmosphere) share one key and c
 ## Install on an iPhone
 
 1. Open the app's web page in Safari.
-2. Wait for "Ready" at the bottom of the Main tab.
+2. Wait for "Ready to install" at the top.
 3. Tap Share, then Add to Home Screen.
 4. Open it once from the new icon while still online. After that it works offline.
 

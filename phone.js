@@ -129,13 +129,18 @@
   // ---- offline -------------------------------------------------------------------
   const installed = () => navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
   const offline = async () => {
-    const say = t => { const p = get("offline"); if (p) p.textContent = t; };
+    const say = (t, how) => {
+      const p = get("offline"); if (p) p.textContent = t;
+      const top = get("install"); top.hidden = installed(); top.firstChild.textContent = t; top.lastChild.textContent = how || "";      // in Safari, say it where it can't be missed
+    };
     if (!("serviceWorker" in navigator)) return say("This browser can't keep the app offline. Open it in Safari.");
-    say("Saving the app on this phone\u2026");
+    say("Saving the app on this phone\u2026", "Keep this page open for a moment.");
     try {
+      // When an update arrives, show it at once unless music is playing.
+      if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { if (!Phone.playing) location.reload(); }, { once: true });
       await navigator.serviceWorker.register("sw.js"); await navigator.serviceWorker.ready;
       if (installed()) navigator.storage?.persist?.().catch(() => {});
-      say(installed() ? "Saved on this phone. Works offline." : "Ready. Tap Share, then Add to Home Screen.");
-    } catch { say("Not saved yet. Open it once with a connection."); }
+      if (installed()) say("Saved on this phone. Works offline."); else say("Ready to install", "Tap Share (it may be under \u2022\u2022\u2022), then Add to Home Screen.");
+    } catch { say("Not saved yet", "Reload this page with a connection."); }
   };
 }
