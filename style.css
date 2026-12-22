@@ -197,3 +197,11 @@ section.locked { background: repeating-linear-gradient(135deg, rgb(113 90 90 / .
 
 /* One sound by itself. */
 .strip .name { letter-spacing: -.05em; } .hears { flex: none; display: flex; gap: 5px; } .hears .quiet { flex: 1 1 auto; height: 22px; padding: 0 5px; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .hears .now { border-color: var(--ink); } .hears [data-repeat] { flex: 0 0 auto; border-style: dashed; } .hears [data-repeat][aria-pressed=true] { background: var(--accent); }
+
+/* The atmosphere's recordings: one more row, so the tiles are lower. Group names in their list. */
+#sound .rec { grid-template-columns: 1.54fr 1fr .91fr 1.05fr; } html #sound.tape .rec .v.v { font-size: 12.3px; letter-spacing: -.05em; }
+html:not(.phone) #sound.tape { gap: 5px; } html:not(.phone) #sound.tape .tiles { gap: 4px; } html:not(.phone) #sound.tape .tile { height: 35px; padding-top: 2px; }
+html:not(.phone) #sound.tape .rec .v.v { font-size: 11.2px; }
+html:not(.phone) #sound.tape .l { font-size: 10px; line-height: 12px; } html:not(.phone) #sound.tape .v { font-size: 13px; line-height: 15px; } html:not(.phone) #sound.tape .k { top: 0; }
+html #sound.tape .rec + .tiles .tile:first-child .v.v { font-size: 11.6px; letter-spacing: -.05em; }
+#menu small { display: block; padding: 7px 9px 3px; color: var(--dim); font-size: 11px; }

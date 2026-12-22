@@ -73,7 +73,7 @@ function buildStatic() {
 }
 
 function buildPart() {
-  built = part;
+  built = part; $("#sound").classList.remove("tape");
   const T = id => tile(P(id)), low = part === KICK || part === BASS;
   $("#pattern").innerHTML = header(PARTS[part] + " pattern", "l0", `rand ${part} 0`, `lock layer 0 ${part}`) +
     `<div class="tiles feel" style="--n:4">${tile(P("human"))}${tile(G("swing"))}${tile(G("feel"))}${tile(G("freeloops"))}</div><div class="body"><div class="grid"><canvas id="grid" tabindex="0" aria-label="Pattern grid. Click to add a step, drag to change it, double-click to remove it."></canvas></div><div class="tiles" id="stepEdit"></div></div>`;
@@ -83,6 +83,7 @@ function buildPart() {
   $("#sound").innerHTML = header("Sound", "l1", `rand ${part} 1`, `lock layer 1 ${part}`) +
     `<div class="hears">${(part === PERC ? [0, 1, 2, 3] : [0]).map(l => `<button class="quiet" data-hear="${part} ${l}" data-tip="Play this sound once, as it is set now, even when stopped or muted"></button>`).join("")}<button class="quiet" data-repeat aria-pressed="false" data-tip="Keep playing the last one while you change it">Repeat</button></div><div class="pic"><canvas id="wave"></canvas></div><div class="tiles" style="--n:4">${s.map(T).join("")}${part === PERC ? tile(P("level")) : ""}</div>` +
     (part === PERC ? "" : `<div class="tiles" style="--n:4">${["level", "pan", "width", "out"].map(T).join("")}</div>`);
+  if (part === ATMOS) $("#sound .pic").insertAdjacentHTML("afterend", `<div class="tiles rec" style="--n:4">${["rec", "recdir", "recloop", "recfade"].map(T).join("")}</div>`);
   const block = (name, title, ids, n) => `<div class="block" data-block="${name}"><h3>${title}${ic("lock", `lock block ${BLOCK[name]} ${part}`, 0, "Lock " + title.toLowerCase())}</h3><div class="pic"><canvas data-fx="${name}"></canvas></div><div class="tiles" style="--n:${n}">${ids.map(T).join("")}</div></div>`;
   $("#effects").innerHTML = header("Effects", "l2", `rand ${part} 2`, `lock layer 2 ${part}`) + `<div class="blocks">
     ${block("filter", "Filter", ["ftype", "cutoff", "reso"], 1)}${block("drive", "Drive", ["drive", "fold"], 1)}
@@ -189,8 +190,22 @@ function drawGrid() {
   for (let i = 0; i < n; i += n > 32 ? 8 : 4) g.fillText(i + 1, LEFT + i * cw, h - 5);
 }
 
+// The atmosphere plays one of the recordings.
+const recorded = () => part === ATMOS && choiceOf(P("type")) === 4;
+// The recording's loudness from start to end, with a line where each ear is listening. Backwards it leans left.
+function drawTape(c) {
+  const [g, w, h] = pen(c), pic = D.recs[choiceOf(P("rec"))].pic, n = pic.length, busy = shuffled("l1"), at = M?.bed || [-1, -1], step = w / n;
+  g.fillStyle = ink(.12); g.fillRect(0, h / 2 - .5, w, 1);
+  for (let i = 0; i < n; i++) {
+    const near = at.some(x => x >= 0 && Math.abs(x * n - i - .5) < 1.5), y = Math.max(1, (busy ? Math.random() : (+pic[i] / 9) ** 2) * (h - 8) / 2);
+    g.fillStyle = ink(near ? 1 : .45); g.fillRect(i * step + 1, h / 2 - y, Math.max(1, step - 2), y * 2);
+  }
+  g.fillStyle = ink(1);
+  at.forEach(x => { if (x >= 0) g.fillRect(x * w - .75, 0, 1.5, h); });
+}
 function drawWave() {
   const c = $("#wave"); if (!c) return;
+  if (recorded() && S.recs) return drawTape(c);
   const [g, w, h] = pen(c), n = Math.floor(w / 4), type = choiceOf(P("type")), tone = S.v[P("tone")], shape = S.v[P("shape")], noise = S.v[P("noise")];
   const att = part === PERC || part === KICK ? .02 + S.v[P("attack")] * .1 : S.v[P("attack")] * .45, dec = .08 + S.v[P("decay")] * .75, busy = shuffled("l1");
   const live = M && M.run ? clamp(M.level[part] * 2, 0, 1) : 0;
@@ -329,8 +344,10 @@ function render() {
     const lock = t.querySelector(".k"); if (lock) lock.classList.toggle("on", !!S.lock[i]);
     if (n) t.querySelectorAll(".t s").forEach((s, q) => s.classList.toggle("on", q === choiceOf(i)));
     else { const b = t.querySelector(".t"), [zlo, zhi] = zone(i, d), w = zhi - zlo; b.style.setProperty("--x", S.v[i] * 100 + "%"); b.style.setProperty("--w", w * 100 + "%"); b.style.setProperty("--a", (w < 1 ? zlo / (1 - w) * 100 : 0) + "%"); t.setAttribute("aria-valuenow", Math.round(S.v[i] * 100)); t.setAttribute("aria-valuetext", t.querySelector(".v").textContent); }
+    if (d.id === "Atmosphere.tone" || d.id === "Atmosphere.shape") t.querySelector(".l").textContent = recorded() ? (d.id.endsWith("tone") ? "In key" : "Wander") : d.name;
     if (d.id.endsWith(".dfree")) t.classList.toggle("na", choiceOf(P("dtime")) !== 8);
   });
+  const tape = $("#sound .rec"); if (tape) { tape.hidden = !recorded(); $("#sound").classList.toggle("tape", recorded()); }
   // Dials, locks, held counts
   const dials = { harm: S.varyHarm, space: S.varySpace, limit: S.limit }; for (let l = 0; l < 4; l++) dials["l" + l] = S.vary[part][l];
   document.querySelectorAll("[data-dial]").forEach(e => { const x = dials[e.dataset.dial]; e.querySelector("i").style.setProperty("--x", x * 100 + "%"); e.querySelector("b").textContent = Math.round(x * 100); e.style.setProperty("--cap", S.limit * 100 + "%"); e.classList.toggle("capped", e.dataset.dial !== "limit" && x > S.limit); e.setAttribute("aria-valuenow", Math.round(x * 100)); });
@@ -550,7 +567,8 @@ function openMenu(at, kind, i) {
   else if (kind === "profA" || kind === "profB") { items = D.profiles.map(p => `${p.name}  ${p.lo}\u2013${p.hi} BPM`); if (S.song) items.push(`Your song  ${Math.round(S.song.bpm)} BPM`); now = S[kind]; if (kind === "profA") items.push("Start again: distant dub"); pick = q => kind === "profA" && q === items.length - 1 ? "distant" : kind === "profA" ? `prof ${q} ${S.profB} ${S.blend}` : `prof ${S.profA} ${q} ${S.blend}`; }
   else { items = def(i).choices.split("|"); now = choiceOf(i); pick = q => `p ${i} ${(q + .5) / items.length}`; }
   const m = $("#menu"); menuFrom = at;
-  m.innerHTML = items.map((t, q) => `<button role="option" data-pick="${q}" aria-selected="${q === now}"${t === "Sample" ? " disabled" : ""}>${esc(t)}${t === "Sample" ? " (needs a folder)" : ""}</button>`).join("");
+  m.innerHTML = items.map((t, q) => `<button role="option" data-pick="${q}" aria-selected="${q === now}"${t === "Sample" || (t === "Recording" && !S.recs) ? " disabled" : ""}>${esc(t)}${t === "Sample" ? " (needs a folder)" : t === "Recording" && !S.recs ? " (still loading)" : ""}</button>`).join("");
+  if (kind !== "key" && kind !== "mode" && def(i)?.id === "Atmosphere.rec") for (const q of [D.recs.findIndex(r => r.industrial), 0]) m.children[q].insertAdjacentHTML("beforebegin", `<small>${q ? "Industrial" : "Nature"}</small>`);
   placeMenu(at);
   m.onclick = e => { const o = e.target.closest("[data-pick]"); if (o && !o.disabled) { send(pick(+o.dataset.pick)); if (kind === "profA" && !Bridge.live && +o.dataset.pick < items.length - 1) { const p = D.profiles[+o.dataset.pick] || { lo: S.song.bpm, hi: S.song.bpm }; send(`tempo ${Math.round((p.lo + p.hi) / 2)}`); } closeMenu(); } };
   m.querySelector("[aria-selected=true]")?.focus({ preventScroll: true });

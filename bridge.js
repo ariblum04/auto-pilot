@@ -51,6 +51,7 @@ const Phone = { note() {}, playing: false, midi: null, setup: null };
     if (d.save) try { localStorage.setItem(SAVE, d.save); } catch {}
     if (d.midi) { Phone.midi?.(d.midi); Phone.midi = null; }
     if (d.setup) { Phone.setup?.(d.setup); Phone.setup = null; }
+    if (d.norecordings) Phone.note("The recordings didn't load. Open the app once with a connection.");
     if (d.failed) Phone.note("The sound engine couldn't start on this phone. It needs iOS 16.4 or newer.");
   };
   worker.onerror = () => Phone.note("The sound engine couldn't load. Open the app once with a connection.");
