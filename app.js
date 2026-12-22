@@ -63,7 +63,7 @@ function buildStatic() {
      <div id="prog"></div>
      <div class="tiles" style="--n:5" id="chordEdit"></div>
      <div class="bar"><button class="quiet" data-act="addchord">Add</button><button class="quiet" data-act="cutchord">Remove</button><button class="quiet" id="snap" data-tip="Notes you play on a keyboard move to the nearest note in the key"></button><span style="flex:1"></span>
-     ${ic("lock", "lock harm 0", 0, "Lock key")}<span class="unit">key</span>${ic("lock", "lock harm 1", 0, "Lock mode")}<span class="unit">mode</span><button class="quiet" id="link" data-tip="Linked copies of Strata on other tracks share this key, progression and swing"></button></div>`;
+     ${ic("lock", "lock harm 0", 0, "Lock key")}<span class="unit">key</span>${ic("lock", "lock harm 1", 0, "Lock mode")}<span class="unit">mode</span><button class="quiet" id="link" data-tip="Linked copies of auto-pilot on other tracks share this key, progression and swing"></button></div>`;
   $("#space").innerHTML = header("Space and master", "space", "randspace", "lock space 0") +
     `<div class="tiles">${[["rdecay", "Reverb"], ["rdamp", "Dark"], ["delayamt", "Delays"], ["reverbamt", "Sends"], ["duck", "Duck"], ["density", "Density"], ["glide", "Glide"], ["master", "Master"]].map(([g, n]) => tile(G(g), n)).join("")}</div>`;
   $("#history").innerHTML = `<div class="bar"><h2>History</h2><button class="quiet" id="holdMode" data-tip="When on, anything you change by hand is held through Randomize"></button><button class="quiet" id="back" data-t="do:back">Back</button><button class="quiet" id="fwd" data-t="do:forward">Forward</button><button class="go" data-act="keep">Keep</button></div><div class="row"></div>`;
@@ -327,9 +327,9 @@ function render() {
   document.querySelectorAll("[data-held]").forEach(e => { const n = heldIn(e.dataset.held).count; e.hidden = !n; e.textContent = n + " held"; });
   // Top bar and parts
   const opt = i => esc(D.profiles[i].name);
-  $("#profile").innerHTML = `<button class="pick" data-menu="profA" data-tip="Artist profile: what Randomize is likely to choose">${opt(S.profA)}</button>
+  $("#profile").innerHTML = `<button class="pick" data-menu="profA" data-tip="Artist profile: what Randomize is likely to choose"><span>${opt(S.profA)}</span></button>
     <div class="dial blend" data-dial2="blend" tabindex="0" role="slider" aria-label="Blend between the two profiles" aria-valuenow="${Math.round(S.blend * 100)}" data-tip="Blend toward the second profile"><div class="code" style="width:100%"><i style="--x:${S.blend * 100}%"></i></div></div>
-    <button class="pick" data-menu="profB">${opt(S.profB)}</button>`;
+    <button class="pick" data-menu="profB"><span>${opt(S.profB)}</span></button>`;
   document.querySelectorAll("[data-solo]").forEach(b => b.setAttribute("aria-pressed", (S.solo >= 0) === (b.dataset.solo === "1")));
   document.querySelectorAll("#parts > div").forEach((e, k) => {
     const mute = choiceOf(P("mute", k)) === 1; e.classList.toggle("on", k === part); e.classList.toggle("off", mute || (S.solo >= 0 && S.solo !== k)); e.querySelector('[data-act^="mute"]').setAttribute("aria-pressed", mute);

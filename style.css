@@ -20,15 +20,15 @@ svg { display: block; fill: none; stroke: currentColor; }
 .spacer { flex: 1; }
 .brand { display: flex; align-items: center; gap: 9px; margin-right: 6px; }
 .brand svg { width: 24px; stroke-width: 2.6; }
-.brand h1 { font-size: 19px; letter-spacing: -.02em; }
+.brand h1 { font-size: 17px; letter-spacing: -.02em; }
 
 .box, .seg, .pick, section, #parts > div { border: 1px solid var(--line); border-radius: 5px; background: var(--panel); }
 .pick { height: 30px; padding: 0 10px; display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; white-space: nowrap; }
-.pick::after { content: ""; width: 5px; height: 5px; border: solid var(--dim); border-width: 0 1.3px 1.3px 0; transform: translateY(-1px) rotate(45deg); }
+.pick::after { content: ""; flex-shrink: 0; width: 5px; height: 5px; border: solid var(--dim); border-width: 0 1.3px 1.3px 0; transform: translateY(-1px) rotate(45deg); }
 .pick:hover, .seg button:hover { background: rgb(211 218 217 / .08); }
 .profile { display: flex; align-items: center; gap: 8px; }
 .profile .pick { width: 150px; }
-.blend { width: 76px; height: 30px; position: relative; cursor: ew-resize; }
+.blend { width: 60px; height: 30px; position: relative; cursor: ew-resize; }
 .seg { display: inline-flex; padding: 2px; height: 30px; }
 .seg button { padding: 0 9px; border-radius: 3px; border: 1px solid transparent; color: var(--dim); white-space: nowrap; }
 .seg button[aria-pressed=true] { color: var(--ink); border-color: var(--ink); background: var(--bg); }
@@ -75,7 +75,7 @@ section.locked { background: repeating-linear-gradient(135deg, rgb(113 90 90 / .
 .dial b { width: 25px; text-align: right; font-weight: 500; font-size: 13px; font-variant-numeric: tabular-nums; }
 #movement .code { width: 52px; } #movement .go, #sound .go { padding: 0 8px; }
 .dial .code::after { content: ""; position: absolute; top: -2px; bottom: -2px; left: var(--cap); width: 0; border-left: 1.5px solid var(--ink); opacity: 0; } .dial.capped .code::after { opacity: 1; } .dial.capped .code i { background: repeating-linear-gradient(90deg, var(--dim) 0 1.5px, var(--panel) 1.5px 4px); }
-.limit { gap: 8px; height: 32px; } .limit .code { width: 76px; height: 20px; background-color: transparent; } .limit .code i { background: repeating-linear-gradient(90deg, var(--ink) 0 1.5px, var(--bg) 1.5px 4px); } .limit b { font-size: 19px; width: 34px; letter-spacing: -.03em; }
+.limit { gap: 8px; height: 32px; } .limit .code { width: 64px; height: 20px; background-color: transparent; } .limit .code i { background: repeating-linear-gradient(90deg, var(--ink) 0 1.5px, var(--bg) 1.5px 4px); } .limit b { font-size: 19px; width: 34px; letter-spacing: -.03em; }
 .heldtag { height: 20px; padding: 0 7px; border-radius: 3px; background: var(--accent); font-size: 11px; white-space: nowrap; }
 .heldtag:hover { box-shadow: inset 0 0 0 1px var(--ink); }
 
@@ -146,5 +146,8 @@ section.locked { background: repeating-linear-gradient(135deg, rgb(113 90 90 / .
 #top > *, .transport > *, .dial > * { flex-shrink: 0; }
 #top .spacer { flex-shrink: 1; }
 #top > .profile { flex-shrink: 1; min-width: 0; }
-.profile .pick { flex: 0 1 150px; min-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile .pick { flex: 0 1 190px; min-width: 96px; }
+.pick span { overflow: hidden; text-overflow: ellipsis; }
+/* Learn's prompt is wide, so it borrows the room of a switch that can't be learned. */
+#top:has(#learn[aria-pressed=true]) #view { display: none; }
 .profile .blend { flex-shrink: 0; }
