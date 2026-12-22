@@ -1,0 +1,36 @@
+# auto-pilot
+
+A randomizing instrument for improvising electronic music, as a phone app that works with no internet connection.
+
+Six parts (kick, percussion, bass, chords, lead, atmosphere) share one key and chord progression. Randomize one part, one section or everything, and music theory rules keep the result in key.
+
+## Install on an iPhone
+
+1. Open the app's web page in Safari.
+2. Wait for "Ready" at the bottom of the Main tab.
+3. Tap Share, then Add to Home Screen.
+4. Open it once from the new icon while still online. After that it works offline.
+
+It needs iOS 16.4 or newer.
+
+## Playing it
+
+- **Randomize all** changes everything. The button above the sections changes only the selected part.
+- **Limit** caps how far any randomize can go, from subtle changes to complete control.
+- **Locks** keep a control, section or part as it is. Anything you edit by hand is held too.
+- **Touch and hold** a control to release or reset it.
+- **Arrows** beside Play go back and forward through results. **Keep** saves one.
+- **Send MIDI** shares the pattern as a MIDI file, for example to Ableton Live.
+
+## What's here
+
+These are the finished app files, ready to host as they are. There is nothing to build.
+
+| File | What it does |
+| --- | --- |
+| `index.html`, `style.css`, `phone.css` | The screen and its layout |
+| `app.js`, `phone.js`, `bridge.js` | Controls and touch |
+| `engine.js`, `engine-worker.js`, `speaker.js` | The sound engine, compiled from C++, and playback |
+| `sw.js`, `manifest.webmanifest`, icons | Offline storage and the home screen icon |
+
+The Geist Mono font is under the SIL Open Font License, in `geist-mono-OFL.txt`.

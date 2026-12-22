@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>auto-pilot</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#37353E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="auto-pilot">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="phone.css">
+</head>
+<body data-tab="main">
+<div id="app">
+  <header id="top">
+    <div class="brand"><h1>auto-pilot</h1></div>
+    <div class="profile" id="profile"></div>
+    <div class="spacer"></div>
+    <div class="transport" id="transport"></div>
+    <div class="seg" id="view"></div>
+    <button class="go wide" id="randall">Randomize all</button>
+  </header>
+  <nav id="parts" aria-label="Parts"></nav>
+  <main>
+    <section id="harmony"></section>
+    <section id="pattern"></section>
+    <section id="sound"></section>
+    <section id="effects"></section>
+    <section id="movement"></section>
+    <section id="style"></section>
+    <section id="space"></section>
+    <section id="history"></section>
+    <section id="output"></section>
+  </main>
+  <nav id="tabs" aria-label="Sections"></nav>
+</div>
+<div id="menu" role="listbox" hidden></div>
+<div id="tip" role="status" hidden></div>
+<div id="note" role="status" hidden></div>
+<script src="bridge.js"></script>
+<script src="phone.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
