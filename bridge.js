@@ -5,7 +5,7 @@ const Phone = { note() {}, playing: false, midi: null, setup: null };
 
 {
   const SAVE = "auto-pilot-v1", worker = new Worker("engine-worker.js");
-  let ctx = null, node = null, awake = null, rest = 0;
+  let ctx = null, node = null, awake = null, rest = 0, up = null, hearing = false;      // up: settles once the engine feeds the speaker
 
   const stay = async () => { try { awake = Phone.playing && navigator.wakeLock ? await navigator.wakeLock.request("screen") : (await awake?.release(), null); } catch {} };
   const connect = async () => {
@@ -21,23 +21,27 @@ const Phone = { note() {}, playing: false, midi: null, setup: null };
     worker.postMessage({ speaker: { port: pipe.port1, rate: c.sampleRate } }, [pipe.port1]);
     node.port.postMessage({ port: pipe.port2, target: 4096 }, [pipe.port2]);
     node.connect(c.destination);
-    c.onstatechange = () => { if (c === ctx && Phone.playing && c.state !== "running" && !document.hidden) c.resume().catch(() => {}); };
+    c.onstatechange = () => { if (c === ctx && (Phone.playing || hearing) && c.state !== "running" && !document.hidden) c.resume().catch(() => {}); };
   };
   // Must be called from a touch. If iOS won't give the old audio back, a new one takes its place.
   const audio = () => {
-    if (!ctx) { connect().catch(() => { ctx = null; Bridge.sound = false; Phone.note("The sound couldn't start. Close the app fully and open it again."); }); return; }
+    if (!ctx) { up = connect().catch(() => { ctx = null; Bridge.sound = false; Phone.note("The sound couldn't start. Close the app fully and open it again."); }); return; }
     if (ctx.state === "running") return;
     const old = ctx; old.resume().catch(() => {});
-    setTimeout(() => { if (ctx === old && old.state !== "running" && Phone.playing) { old.close().catch(() => {}); ctx = null; audio(); } }, 700);
+    setTimeout(() => { if (ctx === old && old.state !== "running" && (Phone.playing || hearing)) { old.close().catch(() => {}); ctx = null; audio(); } }, 700);
   };
   Phone.sound = () => ctx?.state;
   Phone.exportMidi = part => new Promise(ok => { Phone.midi = ok; worker.postMessage({ midi: part }); });
 
   Phone.exportSetup = () => new Promise(ok => { Phone.setup = ok; worker.postMessage({ setup: 1 }); });
 
+  // Once the last tail has faded, save battery.
+  const relax = () => { clearTimeout(rest); if (!Phone.playing) rest = setTimeout(() => { hearing = false; ctx?.suspend().catch(() => {}); }, 25000); };
   Bridge.send = text => {
     if (text.startsWith("play ")) { Phone.playing = text === "play 1"; if (Phone.playing) audio(); stay();
-      clearTimeout(rest); if (!Phone.playing) rest = setTimeout(() => { ctx?.suspend().catch(() => {}); }, 25000); }      // once the tail has faded, save battery
+      relax(); }
+    // One sound on its own, also while stopped. It waits for the speaker, whose start clears the engine.
+    if (text.startsWith("hear ")) { hearing = true; audio(); relax(); up.then(() => worker.postMessage({ cmd: text })); return; }
     worker.postMessage({ cmd: text });
   };
   worker.onmessage = ({ data: d }) => {
@@ -56,7 +60,7 @@ const Phone = { note() {}, playing: false, midi: null, setup: null };
     setInterval(() => { if (!document.hidden) worker.postMessage({ tick: 1 }); }, 33);
   };
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { stay(); if (Phone.playing) ctx?.resume().catch(() => {}); } });
-  addEventListener("pointerup", () => { if (Phone.playing && ctx && ctx.state !== "running") audio(); });
+  addEventListener("pointerup", () => { if ((Phone.playing || hearing) && ctx && ctx.state !== "running") audio(); });
 }
 
 // Named setups, kept on this phone. The Wi-Fi page gives the same calls with the Mac's folder behind them;

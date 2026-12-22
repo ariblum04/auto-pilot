@@ -122,7 +122,11 @@
       document.querySelectorAll("#parts > div").forEach((e, k) => e.classList.toggle("solo", !!(S.soloed >> k & 1)));
     };
 
-    const loop = () => { requestAnimationFrame(loop); if (document.hidden || !get("partbar") || !S || !D) return; partbar(); steps(); };
+    // The output picture is too low here for words, so the reason nothing sounds comes as a note.
+    let quiet = "";
+    const silence = () => { const why = whyQuiet(); if (why === quiet) return; quiet = why; get("output").classList.toggle("why", !!why); if (why) Phone.note(why + "."); };
+
+    const loop = () => { requestAnimationFrame(loop); if (document.hidden || !get("partbar") || !S || !D) return; partbar(); steps(); silence(); };
     addEventListener("load", () => requestAnimationFrame(loop));
 
     // Leave out what only makes sense beside Live or a MIDI controller.

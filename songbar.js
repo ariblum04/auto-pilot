@@ -23,7 +23,7 @@ function renderSong() {
       <div><button class="quiet" id="songPick">Replace</button><button class="quiet" id="songOff" data-tip="Go back to the artist profiles. The sounds you have now stay.">Remove</button></div></div>
       <canvas id="songMap" tabindex="0" role="img" aria-label="The song over time. Drag to randomize from one part of it, double-click for the whole song."></canvas>
       <div class="facts"><div><div class="num">${+s.bpm.toFixed(1)}<small>BPM</small></div>${songSound ? '<span class="half"><button class="quiet" data-times=".5" data-tip="Half this tempo">\u00f72</button><button class="quiet" data-times="2" data-tip="Double this tempo">\u00d72</button></span>' : ""}</div>
-      <div><div class="num">${KEYS[s.key]} <small>${esc(D.modes[mode].name)}</small></div>${off ? `<small class="hint">${Bridge.plugin ? "Live" : "Playing"} at ${Math.round(live)}</small>` : s.sure < .1 ? '<small class="hint">Key unclear</small>' : ""}</div></div>
+      <div><div class="num">${KEYS[s.key]} <small>${esc(D.modes[mode].name)}</small></div>${off ? `<button class="quiet" data-tempo="${s.bpm}" data-tip="${Bridge.live ? "Live is" : "Playing"} at ${Math.round(live)} BPM. This changes it to the song's tempo.">Set ${Math.round(s.bpm)} BPM</button>` : s.sure < .1 ? '<small class="hint">Key unclear</small>' : ""}</div></div>
       <div class="meters">${songRow("Energy", s.energy, "How loud, busy and driving it is")}${songRow("Density", s.busy, "How many hits land in each bar")}${songRow("Bright", s.bright, "Dark to bright: filters and tone follow this")}${songRow("Grit", s.hiss, "Clean to noisy: noise, drive and folding follow this")}${songRow("Space", s.sustain, "How full the gaps are: reverb, delay and tails follow this")}${songRow("Width", s.width, "Mono to wide")}</div>
       <button class="go" data-act="songbase" data-tip="Make another fresh start from this song. Back undoes it.">Rebuild</button>${file}`;
   }
@@ -54,7 +54,7 @@ function useSong(name, d, a, b) {
   const data = d.packed || (d.packed = Song.pack(d));
   send("song " + JSON.stringify({ name: clean, bpm: Math.round(d.bpm * 100) / 100, steady: Math.round(d.steady * 1000) / 1000, swing: Math.round(d.swing * 10) / 10, secs: Math.round(d.secs), per: d.per, data, ...st }));
   // The preview has no Live to follow, so it takes the song's tempo.
-  if (!Bridge.plugin) send(`tempo ${clamp(d.bpm, 30, 240).toFixed(1)}`);
+  if (!Bridge.live) send(`tempo ${clamp(d.bpm, 30, 240).toFixed(1)}`);
 }
 const songWhy = e => ({ short: "That file is too short to measure. Use at least 4 seconds.", silent: "That file is silent." })[e.message] || "That file couldn't be read. Try MP3, WAV, AIFF, M4A or FLAC.";
 async function takeSong(name, work) {
@@ -73,7 +73,7 @@ async function takeSetup(f) {
     const text = await f.text(), j = JSON.parse(text);
     if (!j.state?.params) throw 0;
     songNote = ""; songSound = null; send("open " + text);
-    if (!Bridge.plugin && j.bpm) send(`tempo ${clamp(j.bpm, 30, 240).toFixed(1)}`);
+    if (!Bridge.live && j.bpm) send(`tempo ${clamp(j.bpm, 30, 240).toFixed(1)}`);
   } catch { songNote = "That isn't an auto-pilot setup, or it's damaged. Nothing changed."; }
   renderSong();
 }
@@ -89,6 +89,7 @@ if (songBox) {
     const t = e.target.closest("button"); if (!t) return;
     if (t.id === "songPick") $("#songFile").click();
     if (t.id === "songOff") { songSound = null; songNote = ""; send("song off"); }
+    if (t.dataset.tempo) setTempo(+t.dataset.tempo);
     if (t.dataset.times && songSound) { const bpm = S.song.bpm * +t.dataset.times; if (bpm >= 30 && bpm <= 260) takeSong(S.song.name, tell => Song.analyze(...songSound, tell, bpm)); }
   });
   songBox.addEventListener("pointerdown", e => {

@@ -1,7 +1,7 @@
 // The Arrange page: a timeline of which parts play when, and a mixer with every volume and duck side by side.
 "use strict";
 const timeBox = $("#timeline"), mixBox = $("#mixer"), RULER = 20;
-let timePaint = null, mixMade = false;
+let timeSays = "", timePaint = null, mixMade = false;
 const timeLeft = () => timeBox.clientWidth < 600 ? 58 : 96;
 const clock = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60) % 60).padStart(2, "0")}`;
 const steps = (id, label, tip) => `<div class="steps" id="${id}" data-tip="${tip}"><button data-turn="-1" aria-label="Less: ${label}">\u2212</button><span></span><button data-turn="1" aria-label="More: ${label}">+</button></div>`;
@@ -13,7 +13,7 @@ function buildArrange() {
     <button class="quiet" id="timeOn" data-tip="When off, all parts play all the time"></button><button class="go" data-act="time random" data-tip="Make a new form: parts enter, build, break and leave. Back undoes it.">Randomize</button></div>
     <div class="pic"><canvas id="timeMap" tabindex="0" role="img" aria-label="Timeline. Drag across a part's row to switch it on or off."></canvas></div>`;
   if (mixBox) mixBox.innerHTML = `<div class="bar"><h2>Mixer</h2></div><div class="strips">${PARTS.map((n, k) => `<div class="strip" data-strip="${k}">
-      <div class="head"><button class="name" data-part="${k}">${n}</button>${ic("M", `mute ${k}`, 0, "Mute " + n)}${ic("S", `solopart ${k}`, 0, "Solo " + n)}</div>
+      <div class="head"><button class="name" data-part="${k}">${n}</button>${ic("play", `hear ${k}`, 0, "Hear " + n + " by itself")}${ic("M", `mute ${k}`, 0, "Mute " + n)}${ic("S", `solopart ${k}`, 0, "Solo " + n)}</div>
       <div class="faders">${fader(P("level", k), "Volume", `<u></u>`)}${k === KICK ? '<div class="fader none"><span class="l">Duck</span><p>Each kick pushes the others down</p></div>' : fader(P("duck", k), "Duck", "<em></em>")}</div><div class="tiles" style="--n:2">${tile(P("pan", k), "Pan")}${tile(P("lowcut", k), "Low cut")}${tile(P("width", k), "Width")}${k === KICK ? "" : tile(P("recover", k), "Recover")}</div></div>`).join("")}
     <div class="strip all"><div class="head"><b class="name">All parts</b></div><div class="faders">${fader(G("master"), "Master", "<u></u>")}${fader(G("duck"), "Duck")}</div><div class="tiles" style="--n:2">${tile(G("rdecay"), "Reverb")}${tile(G("rdamp"), "Dark")}${tile(G("reverbamt"), "Sends")}${tile(G("delayamt"), "Delays")}</div></div></div>`;
   mixMade = true;
@@ -26,7 +26,7 @@ function renderArrange() {
   if (timeBox) {
     const t = S.time, bpm = M ? M.bpm : 120;
     $("#timeBars span").textContent = `${t.bars} ${t.bars === 1 ? "bar" : "bars"}`; $("#timeLen span").textContent = `${t.len} ${t.len === 1 ? "block" : "blocks"}`;
-    $("#timeLong").textContent = `${t.len * t.bars} bars, ${clock(t.len * t.bars * 240 / bpm)} at ${Math.round(bpm)} BPM`;
+    $("#timeLong").textContent = `${t.len * t.bars} bars, ${clock(t.len * t.bars * 240 / bpm)} at ${Math.round(bpm)} BPM`; timeSays = $("#timeLong").textContent;
     $("#timeOn").textContent = t.on ? "On" : "Off"; $("#timeOn").setAttribute("aria-pressed", !!t.on); $("#timeLoop").textContent = t.loop ? "Loops" : "Plays once";
     timeBox.classList.toggle("idle", !t.on);
   }
@@ -40,6 +40,7 @@ function renderArrange() {
 // ---- timeline ---------------------------------------------------------------------
 function drawTime() {
   const c = $("#timeMap"); if (!c || !c.clientWidth) return;
+  const why = whyQuiet(), said = why && M.run ? why : timeSays; if ($("#timeLong").textContent !== said) $("#timeLong").textContent = said;
   const [g, w, h] = pen(c), t = S.time, L = timeLeft(), cw = (w - L) / t.len, rh = (h - RULER) / PARTS.length, short = L < 90;
   const bar = M && M.run ? M.beat / 4 : -1, at = bar < 0 ? -1 : t.loop ? wrap(bar / t.bars, t.len) : bar / t.bars;
   g.textBaseline = "middle";
@@ -108,7 +109,7 @@ function drawMeters() {
 }
 const page = $("#page");
 if (page) {
-  page.innerHTML = '<button data-page="edit" aria-pressed="true" data-tip="Harmony, patterns, sound and effects">Edit</button><button data-page="arrange" aria-pressed="false" data-tip="The timeline and the mixer">Arrange</button>';
+  page.innerHTML = '<button data-page="edit" aria-pressed="true" data-tip="Harmony, patterns, sound and effects">Edit</button><button data-page="arrange" aria-pressed="false" data-tip="The timeline and the mixer">Arrange</button><button data-page="setups" aria-pressed="false" data-tip="Save, name and open whole setups">Setups</button>';
   page.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $("#app").dataset.page = b.dataset.page; page.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); render(); renderArrange(); });
 }
 (function loop() { requestAnimationFrame(loop); if (S && D && M && !document.hidden && mixMade) { if (timeBox) drawTime(); drawMeters(); } })();

@@ -49,7 +49,7 @@
 .phone #song .ask .dial { width: 100%; } .phone #song .ask .dial .code { flex: 1; width: auto !important; }
 .phone #song :is(.who, .facts, .meters) { width: 100%; } .phone #song .who > b { font-size: 17px; } .phone #song .who span { font-size: 13px; line-height: 18px; } .phone #song .who div { gap: 6px; margin-top: 6px; } .phone #song .who .quiet { height: 36px; padding: 0 12px; font-size: 13px; }
 .phone #songMap { flex: 1 1 90px; width: 100%; min-height: 90px; }
-.phone #song .facts { grid-template-columns: 1fr 1fr; } .phone #song .facts > div { height: 36px; justify-content: flex-start; gap: 8px; } .phone #song .half .quiet { height: 36px; padding: 0 10px; font-size: 13px; }
+.phone #song .facts { grid-template-columns: 1fr 1fr; } .phone #song .facts > div { height: 36px; justify-content: flex-start; gap: 8px; } .phone #song :is(.half .quiet, [data-tempo]) { height: 36px; padding: 0 10px; font-size: 13px; }
 .phone #song .meters { gap: 10px 16px; } .phone .sm { font-size: 12px; } .phone .sm span { width: 52px; } .phone .sm .code { height: 16px; }
 .phone #song .ask .quiet { height: 40px; }
 .phone #song > .go { height: 44px; flex: none; font-size: 15px; }
@@ -98,7 +98,7 @@
 .phone #timeMap { touch-action: none; }
 .phone #mixer { position: relative; padding-bottom: 62px; } .phone #mixer > .bar { display: none; }
 .phone .strips { gap: 4px; } .phone .strip { padding: 5px 0 0; gap: 5px; border: 0; border-radius: 4px; } .phone .strip.on { background: var(--accent); }
-.phone .strip .head { flex: none; flex-direction: column; height: 88px; gap: 4px; } .phone .strip .head .name { flex: none; width: 100%; height: 20px; line-height: 20px; text-align: center; font-size: 11.5px; letter-spacing: -.05em; text-overflow: clip; } .phone .strip .head .ic { width: calc(100% - 6px); height: 30px; font-size: 13px; }
+.phone .strip .head { flex: none; flex-direction: column; height: 122px; gap: 4px; } .phone .strip .head .name { flex: none; width: 100%; height: 20px; line-height: 20px; text-align: center; font-size: 11.5px; letter-spacing: -.05em; text-overflow: clip; } .phone .strip .head .ic { width: calc(100% - 6px); height: 30px; font-size: 13px; }
 .phone .strip .faders { grid-template: minmax(0, 1.25fr) minmax(0, 1fr) / 1fr; gap: 4px; padding: 0 2px 2px; } .phone .strip .fader { height: auto; padding: 5px 0 0 4px; } .phone .strip .fader .l { font-size: 10.5px; padding: 0; letter-spacing: -.04em; } .phone .strip .fader .v { font-size: 12.5px; } .phone .strip .fader .unit, .phone .fader.none p { display: none; }
 .phone .tile.fader .t { top: 42px; bottom: 7px; left: 7px; right: 7px; height: auto; } .phone .strip .fader .k:not(.on) { display: none; } .phone .strip .fader .k { padding: 3px 3px 0 0; }
 .phone .strip > .tiles { display: none; } .phone .strip.on > .tiles { display: grid; --n: 4 !important; position: absolute; left: 8px; right: 8px; bottom: 8px; } .phone .strip .tiles .tile { height: 48px; padding-top: 6px; } .phone .strip .tiles .v { font-size: 15px; line-height: 18px; }
@@ -106,3 +106,7 @@
 @media (orientation: landscape) { .phone #partbar { display: none; } .phone :is(#song, #harmony, #pattern, #sound, #effects, #movement) { min-height: 400px; } }
 @media (max-width: 350px) { .phone #partbar .quiet { padding: 0 7px; } .phone #partbar .go { font-size: 11.5px; letter-spacing: -.04em; } .phone #actions > .quiet { width: 42px; } .phone #actions .play { width: 50px; } .phone #actions #randall { font-size: 14px; padding: 0 6px; } .phone #space .bar h2 { font-size: 11px; letter-spacing: -.05em; } .phone #space .bar .go { padding: 0 8px; }  }
 .phone .setup.plain .what { grid-column: 1 / 3; } .phone .setup .acts button:only-child { grid-column: 1 / 3; }
+
+/* One sound on its own. */
+.phone .hears { gap: 4px; } .phone .hears .quiet { height: 40px; font-size: 12.5px; letter-spacing: -.05em; padding: 0 3px; } .phone .hears [data-repeat] { padding: 0 6px; }
+.phone #output.why canvas { visibility: hidden; }

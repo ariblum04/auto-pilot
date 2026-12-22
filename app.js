@@ -81,7 +81,7 @@ function buildPart() {
   $("#pattern h2").style.marginRight = "0"; $("#len").style.marginRight = "auto";
   const s = part === PERC ? ["type", "type2", "type3", "type4", "tune", "tone", "shape", "env", "attack", "decay", "noise"] : ["type", "tune", "tone", "shape", "env", "attack", "decay", "noise"];
   $("#sound").innerHTML = header("Sound", "l1", `rand ${part} 1`, `lock layer 1 ${part}`) +
-    `<div class="pic"><canvas id="wave"></canvas></div><div class="tiles" style="--n:4">${s.map(T).join("")}${part === PERC ? tile(P("level")) : ""}</div>` +
+    `<div class="hears">${(part === PERC ? [0, 1, 2, 3] : [0]).map(l => `<button class="quiet" data-hear="${part} ${l}" data-tip="Play this sound once, as it is set now, even when stopped or muted"></button>`).join("")}<button class="quiet" data-repeat aria-pressed="false" data-tip="Keep playing the last one while you change it">Repeat</button></div><div class="pic"><canvas id="wave"></canvas></div><div class="tiles" style="--n:4">${s.map(T).join("")}${part === PERC ? tile(P("level")) : ""}</div>` +
     (part === PERC ? "" : `<div class="tiles" style="--n:4">${["level", "pan", "width", "out"].map(T).join("")}</div>`);
   const block = (name, title, ids, n) => `<div class="block" data-block="${name}"><h3>${title}${ic("lock", `lock block ${BLOCK[name]} ${part}`, 0, "Lock " + title.toLowerCase())}</h3><div class="pic"><canvas data-fx="${name}"></canvas></div><div class="tiles" style="--n:${n}">${ids.map(T).join("")}</div></div>`;
   $("#effects").innerHTML = header("Effects", "l2", `rand ${part} 2`, `lock layer 2 ${part}`) + `<div class="blocks">
@@ -255,8 +255,21 @@ function drawLfo() {
   g.fillStyle = ink(.3); g.fillRect(0, mid, w, 1);
   if (M) { const x = wrap(beat / beats + part * .17, 1); g.setLineDash([2, 3]); g.strokeStyle = ink(.6); g.lineWidth = 1; g.beginPath(); g.moveTo(x * w, 0); g.lineTo(x * w, h); g.stroke(); g.setLineDash([]); g.beginPath(); g.arc(x * w, y(x * .999), 3.5, 0, 7); g.fillStyle = BG; g.fill(); g.strokeStyle = INK; g.lineWidth = 1.5; g.stroke(); }
 }
+// Why nothing can be heard, when the reason is a setting here. Shown in the Output box and beside the timeline.
+let quietFor = 0;
+const whyQuiet = () => {
+  const now = performance.now(); if (!M || M.peak > 2e-4) { quietFor = now; return ""; }
+  if (!M.run) return Bridge.live ? "Press Play to hear it" : "";
+  if (now - quietFor < 2500) return "";
+  const t = S.time, bar = M.beat / 4 / t.bars, heard = k => choiceOf(P("mute", k)) === 0 && (S.solo >= 0 ? S.solo === k : !S.soloed || S.soloed >> k & 1);
+  if (!PARTS.some((_, k) => heard(k))) return "Every part is muted";
+  if (t.on && !t.loop && bar >= t.len) return "The timeline has ended";
+  if (t.on && !PARTS.some((_, k) => heard(k) && t.cells[k][Math.floor(t.loop ? wrap(bar, t.len) : bar)] === "1")) return "The timeline rests here";
+  return "";
+};
 function drawScope() {
   const [g, w, h] = pen($("#scope")); if (!M) return;
+  const why = whyQuiet(); if (why) { g.fillStyle = ink(.75); g.textAlign = "center"; g.textBaseline = "middle"; g.font = '500 12px "Geist Mono", monospace'; return g.fillText(why, w / 2, h / 2); }
   const n = M.scope.length, bw = w / n;
   for (let i = 0; i < n; i++) { const a = Math.max(.6, Math.abs(M.scope[i]) * (h - 2) / 2); g.fillStyle = ink(.45 + Math.abs(M.scope[i]) * .55); g.fillRect(i * bw, h / 2 - a, Math.max(1, bw - .8), a * 2); }
   const db = 20 * Math.log10(M.peak + 1e-5);
@@ -396,6 +409,19 @@ const editStep = (l, i, f) => { const s = [...S.pat[part][l].s[i]]; f(s); S.pat[
 const setStep = (key, x) => editStep(sel.lane, sel.step, s => { const k = +key; s[k] = k === 1 ? clamp(Math.round(x), 1, 127) : k === 2 ? clamp(Math.round(x), 0, 100) : k === 3 ? clamp(Math.round(x), -45, 45) : k === 5 ? clamp(Math.round(x), -12, 12) : clamp(Math.round(x), 1, 64); });
 const setChord = (q, x) => { const c = [...S.chords[chordSel]]; c[q] = clamp(Math.round(x), q === 3 ? 1 : 0, [6, 5, 3, 128, 1][q]); send(`chord ${chordSel} ${c.slice(0, 5).join(" ")}`); };
 const setDial = (id, x) => { x = clamp(x, 0, 1).toFixed(3); send(id === "harm" ? `varyharm ${x}` : id === "space" ? `varyspace ${x}` : id === "limit" ? `limit ${x}` : id === "blend" ? `prof ${S.profA} ${S.profB} ${x}` : `vary ${part} ${id[1]} ${x}`); };
+// In Live this is the Set's own tempo, so it only changes when someone asks for exactly that.
+const setTempo = x => { x = +clamp(x, 30, 240).toFixed(2); if (Bridge.live && M?.lead === 0) { drag = null; Bridge.needsTempo?.(); } else send(`tempo ${x}`); };
+// One sound by itself, once or again and again while its controls are being turned.
+let heard = "", repeating = 0;
+const repeat = on => {
+  clearInterval(repeating); repeating = 0;
+  if (on) { if (+heard.split(" ")[0] !== part || !heard) heard = `${part} 0`; const from = part; send("hear " + heard); repeating = setInterval(() => { if (part !== from || M?.run) repeat(false); else send("hear " + heard); }, [700, 700, 1300, 2600, 1100, 5000][part]); }
+  renderHears();
+};
+const renderHears = () => {
+  document.querySelectorAll("[data-hear]").forEach((b, l) => { const t = part === PERC ? choiceName(P("type" + (l ? l + 1 : ""))) : `Hear ${PARTS[part].toLowerCase()}`; if (b.textContent !== t) b.textContent = t; b.classList.toggle("now", part === PERC && l === sel.lane); });
+  document.querySelector("[data-repeat]")?.setAttribute("aria-pressed", !!repeating);
+};
 const flash = id => { if (!calm) shuffleUntil[id] = performance.now() + 260; };
 const range = { 1: 127, 2: 100, 3: 90, 5: 24, 6: 16 };
 
@@ -409,7 +435,7 @@ addEventListener("pointerdown", e => {
   moved = false; const x0 = e.clientX, y0 = e.clientY, fine = () => 1;
   const along = ev => ((ev.clientX - x0) - (ev.clientY - y0)) / scale / (ev.shiftKey ? 5 : 1) / (t.classList.contains("fader") ? t.querySelector(".t").clientHeight : 180) * fine();
   if (t.id === "grid") drag = gridDrag(e, t);
-  else if (t.id === "bpm") { if (!Bridge.plugin) { const v = M.bpm; drag = ev => send(`tempo ${clamp(Math.round(v + along(ev) * 60), 30, 240)}`); } }
+  else if (t.id === "bpm") { const v = M.bpm; drag = ev => { const x = v + along(ev) * 60; setTempo(ev.shiftKey ? Math.round(x * 10) / 10 : Math.round(x)); }; }
   else if (t.dataset.dial || t.dataset.dial2) { const c = t.querySelector(".code"), id = t.dataset.dial || t.dataset.dial2, go = ev => { const r = document.querySelector(`[data-dial="${id}"] .code, [data-dial2="${id}"] .code`).getBoundingClientRect(); setDial(id, (ev.clientX - r.left) / r.width); }; if (c.contains(e.target) || c === e.target) go(e); drag = go; }
   else if (t.dataset.s) { const key = t.dataset.s, c = key[0] === "c", v = c ? S.chords[chordSel][+key[1]] : S.pat[part][sel.lane].s[sel.step][+key]; let last = v; drag = ev => { const a = along(ev), n = c ? (key === "c3" ? 2 ** Math.round(Math.log2(v) + a * 7) : Math.round(v + a * [6, 5, 3, 0, 1.6][+key[1]])) : Math.round(v + a * range[key]); if (n !== last) { last = n; c ? setChord(+key[1], n) : setStep(key, n); } }; }
   else if (!t.classList.contains("choice")) { const i = +t.dataset.p, v = S.v[i]; drag = ev => { S.v[i] = clamp(v + along(ev), 0, 1); send(`p ${i} ${S.v[i].toFixed(5)}`); }; }
@@ -451,9 +477,11 @@ addEventListener("click", e => {
     else if (a === "addchord") send(`chords ${S.chords.length + 1}`); else if (a === "cutchord") send(`chords ${Math.max(1, S.chords.length - 1)}`);
     else { if (a.startsWith("randpart")) { if (+a.split(" ")[1] === part) ["l0", "l1", "l2", "l3"].forEach(flash); } send(a); }
   } else if (b.id === "randall") { ["l0", "l1", "l2", "l3"].forEach(flash); send("randall"); }
+  else if (d.hear) { heard = d.hear; if (part === PERC) { sel.lane = +d.hear.split(" ")[1]; render(); renderHears(); } send("hear " + heard); if (repeating) repeat(true); }
+  else if (d.repeat !== undefined) repeat(!repeating);
   else if (d.held) heldIn(d.held).release.forEach(send);
   else if (d.solo !== undefined) send(`solo ${d.solo === "1" ? part : -1}`);
-  else if (d.play !== undefined) send(`play ${M && M.play ? 0 : 1}`);
+  else if (d.play !== undefined) { const on = M && (M.play || M.run); if (on && Bridge.live && M.run && !M.play && M.lead === 0) Bridge.needsTempo?.(); else { if (!on) repeat(false); send(`play ${on ? 0 : 1}`); } }
   else if (d.len) send(`len ${part} ${sel.lane} ${clamp(S.pat[part][sel.lane].len + +d.len, 1, 64)}`);
   else if (d.key) send(`key ${d.key}`);
   else if (d.chord) { chordSel = +d.chord; render(); }
@@ -465,7 +493,7 @@ addEventListener("click", e => {
   else if (b.id === "link") send(`link ${S.linked ? 0 : 1}`); else if (b.id === "holdMode") send(`hold ${S.autoHold ? 0 : 1}`);
   else if (d.menu) openMenu(b, d.menu);
   else if (d.p) openMenu(b, "p", +d.p);
-  else if (d.part) { part = +d.part; sel = { lane: 0, step: 0 }; send(`focus ${part}`); if (S.solo >= 0) send(`solo ${part}`); render(); }
+  else if (d.part) { part = +d.part; sel = { lane: 0, step: 0 }; send(`focus ${part}`); if (S.solo >= 0) send(`solo ${part}`); render(); renderHears(); if (typeof renderArrange === "function") renderArrange(); }
 });
 addEventListener("dblclick", e => { const t = e.target.closest(".tile[data-p]"); if (t && !t.classList.contains("choice") && !e.target.closest(".k")) send(`p ${t.dataset.p} ${def(+t.dataset.p).def}`); });
 addEventListener("keydown", e => {
@@ -482,7 +510,7 @@ addEventListener("keydown", e => {
   if ((e.key === "Enter" || e.key === " ") && (t.matches?.(".tile.choice") || t.dataset?.recall)) { e.preventDefault(); t.click(); return; }
   if (!dir || !t.matches?.(".tile, .dial, #bpm")) return;
   e.preventDefault(); const key = t.dataset.s, step = e.shiftKey ? .1 : .02;
-  if (t.id === "bpm") { if (!Bridge.plugin) send(`tempo ${M.bpm + dir}`); }
+  if (t.id === "bpm") setTempo(M.bpm + dir);
   else if (key) { key[0] === "c" ? setChord(+key[1], key === "c3" ? S.chords[chordSel][3] * 2 ** dir : S.chords[chordSel][+key[1]] + dir) : setStep(key, S.pat[part][sel.lane].s[sel.step][+key] + dir * (e.shiftKey ? 10 : 1)); document.querySelector(`[data-s="${key}"]`)?.focus(); }
   else if (t.dataset.dial || t.dataset.dial2) { const id = t.dataset.dial || t.dataset.dial2; setDial(id, (+t.getAttribute("aria-valuenow") + dir * (e.shiftKey ? 10 : 1)) / 100); document.querySelector(`[data-dial="${id}"], [data-dial2="${id}"]`)?.focus(); }
   else if (t.dataset.p) { const i = +t.dataset.p, n = nChoices(def(i)); send(`p ${i} ${n ? (clamp(choiceOf(i) + dir, 0, n - 1) + .5) / n : clamp(S.v[i] + dir * step, 0, 1).toFixed(5)}`); }
@@ -524,7 +552,7 @@ function openMenu(at, kind, i) {
   const m = $("#menu"); menuFrom = at;
   m.innerHTML = items.map((t, q) => `<button role="option" data-pick="${q}" aria-selected="${q === now}"${t === "Sample" ? " disabled" : ""}>${esc(t)}${t === "Sample" ? " (needs a folder)" : ""}</button>`).join("");
   placeMenu(at);
-  m.onclick = e => { const o = e.target.closest("[data-pick]"); if (o && !o.disabled) { send(pick(+o.dataset.pick)); if (kind === "profA" && !Bridge.plugin && +o.dataset.pick < items.length - 1) { const p = D.profiles[+o.dataset.pick] || { lo: S.song.bpm, hi: S.song.bpm }; send(`tempo ${Math.round((p.lo + p.hi) / 2)}`); } closeMenu(); } };
+  m.onclick = e => { const o = e.target.closest("[data-pick]"); if (o && !o.disabled) { send(pick(+o.dataset.pick)); if (kind === "profA" && !Bridge.live && +o.dataset.pick < items.length - 1) { const p = D.profiles[+o.dataset.pick] || { lo: S.song.bpm, hi: S.song.bpm }; send(`tempo ${Math.round((p.lo + p.hi) / 2)}`); } closeMenu(); } };
   m.querySelector("[aria-selected=true]")?.focus({ preventScroll: true });
 }
 function closeMenu() { const m = $("#menu"); if (!m.hidden) { m.hidden = true; menuFrom?.isConnected && menuFrom.focus({ preventScroll: true }); } }
@@ -548,6 +576,6 @@ addEventListener("resize", () => { fit(); render(); });
 
 Bridge.defs = d => { D = d; d.params.forEach((p, i) => { idx[p.id] = i; }); buildStatic(); };
 let first = true;
-Bridge.state = s => { S = s; if (first) { first = false; part = s.focus; fit(); requestAnimationFrame(frame); } render(); if (typeof renderSong === "function") renderSong(); if (typeof renderArrange === "function") renderArrange(); };
+Bridge.state = s => { S = s; if (first) { first = false; part = s.focus; fit(); requestAnimationFrame(frame); } render(); renderHears(); if (typeof renderSong === "function") renderSong(); if (typeof renderArrange === "function") renderArrange(); };
 Bridge.meter = m => { const bpm = M?.bpm; M = m; if (typeof renderSong === "function") renderSong(); if (bpm !== m.bpm && typeof renderArrange === "function") renderArrange(); };
 Bridge.start();

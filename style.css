@@ -161,12 +161,12 @@ section.locked { background: repeating-linear-gradient(135deg, rgb(113 90 90 / .
 #song .who span { color: var(--dim); font-size: 11px; line-height: 14px; } #song .who div { display: flex; gap: 5px; } #song .who .quiet { height: 20px; padding: 0 7px; font-size: 11px; }
 #songMap { flex: 1; width: 0; height: 56px; cursor: text; }
 #song .facts { width: 128px; flex: none; display: grid; gap: 4px; } #song .facts > div { display: flex; align-items: center; justify-content: space-between; height: 24px; white-space: nowrap; } #song .num { font-size: 17px; }
-#song .half { display: flex; gap: 3px; } #song .half .quiet { height: 18px; padding: 0 4px; font-size: 11px; } #song .hint { color: var(--dim); font-size: 10px; }
+#song .half { display: flex; gap: 3px; } #song .half .quiet, #song [data-tempo] { height: 18px; padding: 0 4px; font-size: 11px; } #song .hint { color: var(--dim); font-size: 10px; }
 #song .meters { width: 330px; flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 3px 14px; } .sm { display: flex; align-items: center; gap: 6px; font-size: 11px; } .sm span { width: 48px; color: var(--dim); } .sm .code { flex: 1; height: 11px; position: relative; background: repeating-linear-gradient(90deg, var(--faint) 0 1.5px, transparent 1.5px 4px); } .sm .code i { position: absolute; inset: 0 auto 0 0; width: var(--x); background: repeating-linear-gradient(90deg, var(--ink) 0 1.5px, var(--panel) 1.5px 4px); } .sm b { width: 21px; text-align: right; font-weight: 500; }
 
 /* The Arrange page: timeline and mixer. */
 #app:not([data-page=arrange]) :is(#timeline, #mixer) { display: none; }
-#app[data-page=arrange] main > section:not(#timeline, #mixer) { display: none; } #app[data-page=arrange] main { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) 356px; }
+#app[data-page=arrange] main > section:not(#timeline, #mixer), #app[data-page=setups] main > section:not(#shelf), #app:not([data-page=setups]) #shelf { display: none; } #app[data-page=arrange] main { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) 356px; }
 #page button { padding: 0 8px; }
 #timeline .quiet[aria-pressed=true] { background: var(--accent); } #timeline #timeOn { min-width: 42px; } #timeline #timeLoop { min-width: 92px; } #timeline .steps span { min-width: 66px; } #timeLong { margin-right: 6px; }
 #timeline .pic { min-height: 180px; } #timeline.idle .pic { opacity: .45; } #timeMap { cursor: cell; }
@@ -180,3 +180,20 @@ section.locked { background: repeating-linear-gradient(135deg, rgb(113 90 90 / .
 .tile.fader .t i { inset: auto 0 0 0; width: auto; height: var(--x); background: repeating-linear-gradient(0deg, var(--ink) 0 1.5px, var(--panel) 1.5px 5px); border-top: 3px solid var(--ink); transition: none; }
 .tile.fader .t u { position: absolute; right: 0; bottom: 0; width: 7px; height: var(--m, 0); background: var(--ink); box-shadow: 0 0 0 2px var(--panel); }
 #top { gap: 8px; } #top .brand { margin-right: 0; } #top .blend { width: 38px; } #top .profile { gap: 6px; } #pos { min-width: 50px; } #bpm { min-width: 76px; } #top .transport { gap: 9px; } #top .limit { gap: 6px; } #top .limit .code { width: 48px; } #top .limit b { width: 32px; }
+
+/* Linking a phone, and the tempo's one-time setup. */
+.sheet { position: fixed; inset: 0; z-index: 8; display: grid; place-items: center; background: rgb(55 53 62 / .82); }
+.sheet .card { display: flex; gap: 24px; align-items: center; max-width: 620px; padding: 24px; border: 1px solid var(--ink); border-radius: 6px; background: var(--panel); } .sheet h2 { font-size: 17px; } .sheet p { margin: 8px 0 0; line-height: 1.45; color: var(--dim); } .sheet .num { margin-top: 6px; user-select: text; -webkit-user-select: text; } .sheet .num.code { font-size: 30px; letter-spacing: .02em; } .sheet .row { display: flex; gap: 8px; margin-top: 16px; }
+.qr { width: 222px; flex: none; fill: #37353E; stroke: none; shape-rendering: crispEdges; border-radius: 4px; } .qr .paper { fill: #D3DAD9; }
+
+/* The Setups page. */
+#app[data-page=setups] main { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr); }
+.text { height: 28px; padding: 0 9px; border: 1px solid var(--faint); border-radius: 4px; background: var(--well); color: var(--ink); font: 500 13px "Geist Mono", monospace; user-select: text; -webkit-user-select: text; } .text::placeholder { color: var(--dim); }
+#shelf form { display: flex; align-items: center; gap: 8px; flex: none; } #shelf form .text { width: 320px; } #shelf form div { display: flex; align-items: center; gap: 8px; } #shelf .unit { margin-right: 8px; }
+.entries { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 5px; } .entries h3 { margin: 6px 0 2px; color: var(--dim); font-size: 12px; font-weight: 500; } .entries p { color: var(--dim); }
+.entry { flex: none; display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 10px 0 6px; border-radius: 4px; background: var(--well); } .entry:hover { box-shadow: inset 0 0 0 1px var(--faint); }
+.entry canvas { width: 116px; height: 34px; flex: none; } .entry b { flex: 1; font-size: 14px; font-weight: 600; margin-left: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .entry .text { flex: 1; } .entry span { color: var(--dim); white-space: nowrap; } .entry .day { width: 150px; margin: 0 8px 0 12px; }
+#top #bpm { min-width: 66px; } #top .limit .code { width: 36px; } #top .pick { padding: 0 8px; gap: 5px; flex: 0 0 auto; width: auto; min-width: 88px; } #top #page button { padding: 0 6px; } #top #learn:not([aria-pressed=true]) { min-width: 52px; padding: 0 8px; }
+
+/* One sound by itself. */
+.strip .name { letter-spacing: -.05em; } .hears { flex: none; display: flex; gap: 5px; } .hears .quiet { flex: 1 1 auto; height: 22px; padding: 0 5px; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .hears .now { border-color: var(--ink); } .hears [data-repeat] { flex: 0 0 auto; border-style: dashed; } .hears [data-repeat][aria-pressed=true] { background: var(--accent); }
