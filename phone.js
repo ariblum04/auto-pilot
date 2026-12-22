@@ -55,11 +55,22 @@
       get("back").innerHTML = arrow("M8 4 3.5 8.5 8 13M4 8.5h8a4.5 4.5 0 0 1 0 9H9"); get("back").setAttribute("aria-label", "Back to the last result");
       get("fwd").innerHTML = arrow("M12 4l4.5 4.5L12 13M16 8.5H8a4.5 4.5 0 0 0 0 9h3"); get("fwd").setAttribute("aria-label", "Forward again");
       const style = get("style");
-      style.innerHTML = '<div class="bar"><h2>Style</h2><button class="quiet" id="sendmidi">Send MIDI</button></div>';
-      style.append(get("profile"), document.querySelector(".limit"));
-      style.firstChild.append(get("view"));
+      style.innerHTML = '<div id="files"><button class="quiet" id="savesetup">Save setup</button><button class="quiet" id="opensetup">Open setup</button><button class="quiet" id="sendmidi">Send MIDI</button></div><input type="file" id="setupFile" hidden>';
+      style.prepend(get("profile"), document.querySelector(".limit"));
+      document.querySelector(".limit").after(get("view"));
       document.querySelector("#output h2").replaceWith(el("p", "offline"));
       get("sendmidi").addEventListener("click", e => { e.stopPropagation(); midiMenu(e.currentTarget); });
+      get("savesetup").addEventListener("click", async e => {
+        e.stopPropagation();
+        const d = new Date(), two = x => String(x).padStart(2, "0");
+        share(await Phone.exportSetup(), `auto-pilot ${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}-${two(d.getMinutes())}`, "autopilot", "application/octet-stream");
+      });
+      get("opensetup").addEventListener("click", e => { e.stopPropagation(); get("setupFile").click(); });
+      get("setupFile").addEventListener("change", async e => {
+        const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+        if (f.size < 8e6) await takeSetup(f); else songNote = "That file is too big to be a setup. Nothing changed.";
+        Phone.note(songNote || `Opened ${f.name.replace(/\.[a-z]+$/i, "")}. The back arrow undoes it.`);
+      });
       offline();
     };
     new MutationObserver((_, o) => { if (get("learn")) { o.disconnect(); arrange(); } }).observe(get("top"), { childList: true });
@@ -124,15 +135,20 @@
       if (!m.children.length) closeMenu(); else if (menuFrom) placeMenu(menuFrom);
     }).observe(get("menu"), { childList: true, attributes: true, attributeFilter: ["hidden"] });
 
+    // The share sheet reaches AirDrop, Files and messages. Where a file type isn't allowed, it is saved instead.
+    const share = async (data, name, ext, type) => {
+      let file = new File([data], `${name}.${ext}`, { type });
+      if (ext === "autopilot" && navigator.canShare && !navigator.canShare({ files: [file] }) && navigator.canShare({ files: [new File([data], `${name}.json`, { type: "application/json" })] })) file = new File([data], `${name}.json`, { type: "application/json" });
+      try { if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (x) { if (x.name === "AbortError") return; }
+      const a = el("a"); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    };
     const midiMenu = at => {
       showMenu(at, [["All six parts", []], ...PARTS.map(p => [p + " only", []])]);
       get("menu").onclick = async e => {
         const o = e.target.closest("[data-pick]"); if (!o) return;
         const k = +o.dataset.pick - 1; closeMenu();
-        const bytes = await Phone.exportMidi(k), name = `auto-pilot ${KEYS[S.key]} ${D.modes[S.mode].name} ${k < 0 ? "all" : PARTS[k]}.mid`.replaceAll("\u266f", "#").replaceAll("\u266d", "b");
-        const file = new File([bytes], name, { type: "audio/midi" });
-        try { if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (x) { if (x.name === "AbortError") return; }
-        const a = el("a"); a.href = URL.createObjectURL(file); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+        const bytes = await Phone.exportMidi(k), name = `auto-pilot ${KEYS[S.key]} ${D.modes[S.mode].name} ${k < 0 ? "all" : PARTS[k]}`.replaceAll("\u266f", "#").replaceAll("\u266d", "b");
+        share(bytes, name, "mid", "audio/midi");
       };
     };
   }
@@ -140,6 +156,7 @@
   // ---- offline -------------------------------------------------------------------
   const installed = () => navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
   const offline = async () => {
+    if (Phone.remote) return;      // the plugin's own Wi-Fi page is nothing to install
     const say = (t, how) => {
       const p = get("offline"); if (p) p.textContent = t;
       const top = get("install"); top.hidden = installed(); top.firstChild.textContent = t; top.lastChild.textContent = how || "";      // in Safari, say it where it can't be missed

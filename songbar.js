@@ -14,7 +14,7 @@ function renderSong() {
   const made = JSON.stringify([s && [s.data.length, s.name, s.a, s.b, s.bpm, s.energy, s.key], songBusy, songNote, off && Math.round(live), !!songSound]);
   if (made === songMade) return;
   songMade = made;
-  const file = '<input type="file" id="songFile" accept="audio/*,.mp3,.wav,.aif,.aiff,.m4a,.flac" hidden>';
+  const file = '<input type="file" id="songFile" accept="audio/*,.mp3,.wav,.aif,.aiff,.m4a,.flac,.autopilot,.json" hidden>';
   if (songBusy) songBox.innerHTML = `<div class="ask"><b>Listening to ${esc(songBusy.name)}</b><div class="dial"><div class="code" style="width:420px"><i style="--x:${songBusy.done}%"></i></div><b>${songBusy.done}</b></div></div>`;
   else if (!s) songBox.innerHTML = `<div class="ask"><b>Drop a song here to randomize from it</b><button class="go" id="songPick">Choose a file</button><span>${esc(songNote || "Its pace, key, rhythm, energy and texture become the base. It's measured on this computer.")}</span></div>${file}`;
   else {
@@ -66,7 +66,18 @@ async function takeSong(name, work) {
   } catch (e) { songBusy = null; songNote = songWhy(e); console.warn(e); }
   renderSong();
 }
-const songFile = f => f && takeSong(f.name.replace(/\.[a-z0-9]{2,5}$/i, ""), async tell => { const [d, sound] = await Song.open(f, tell); songSound = sound; return d; });
+// A setup saved by the plugin or the phone app opens the same way as a song: drop it or choose it.
+const isSetup = f => /\.(autopilot|json|txt)$/i.test(f.name) && f.size < 8e6;
+async function takeSetup(f) {
+  try {
+    const text = await f.text(), j = JSON.parse(text);
+    if (!j.state?.params) throw 0;
+    songNote = ""; songSound = null; send("open " + text);
+    if (!Bridge.plugin && j.bpm) send(`tempo ${clamp(j.bpm, 30, 240).toFixed(1)}`);
+  } catch { songNote = "That isn't an auto-pilot setup, or it's damaged. Nothing changed."; }
+  renderSong();
+}
+const songFile = f => f && isSetup(f) ? takeSetup(f) : f && f && takeSong(f.name.replace(/\.[a-z0-9]{2,5}$/i, ""), async tell => { const [d, sound] = await Song.open(f, tell); songSound = sound; return d; });
 
 if (songBox) {
   addEventListener("dragover", e => { e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = "copy"; songBox.classList.add("over"); });

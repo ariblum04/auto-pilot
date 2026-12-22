@@ -1,7 +1,7 @@
 // Connects the window to the engine worker and the phone's speaker.
 "use strict";
 const Bridge = { plugin: false, state() {}, meter() {}, defs() {}, send() {}, sound: true };
-const Phone = { note() {}, playing: false, midi: null };
+const Phone = { note() {}, playing: false, midi: null, setup: null };
 
 {
   const SAVE = "auto-pilot-v1", worker = new Worker("engine-worker.js");
@@ -33,6 +33,8 @@ const Phone = { note() {}, playing: false, midi: null };
   Phone.sound = () => ctx?.state;
   Phone.exportMidi = part => new Promise(ok => { Phone.midi = ok; worker.postMessage({ midi: part }); });
 
+  Phone.exportSetup = () => new Promise(ok => { Phone.setup = ok; worker.postMessage({ setup: 1 }); });
+
   Bridge.send = text => {
     if (text.startsWith("play ")) { Phone.playing = text === "play 1"; if (Phone.playing) audio(); stay();
       clearTimeout(rest); if (!Phone.playing) rest = setTimeout(() => { ctx?.suspend().catch(() => {}); }, 25000); }      // once the tail has faded, save battery
@@ -44,6 +46,7 @@ const Phone = { note() {}, playing: false, midi: null };
     if (d.meter) Bridge.meter(JSON.parse(d.meter));
     if (d.save) try { localStorage.setItem(SAVE, d.save); } catch {}
     if (d.midi) { Phone.midi?.(d.midi); Phone.midi = null; }
+    if (d.setup) { Phone.setup?.(d.setup); Phone.setup = null; }
     if (d.failed) Phone.note("The sound engine couldn't start on this phone. It needs iOS 16.4 or newer.");
   };
   worker.onerror = () => Phone.note("The sound engine couldn't load. Open the app once with a connection.");

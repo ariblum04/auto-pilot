@@ -37,9 +37,9 @@
 .phone .tile .k, .phone .feel .tile .k { top: 0; right: 0; width: 26px; height: 26px; place-items: start end; padding: 5px 5px 0 0; background: none; } .phone .tile .k.on { background: none; color: var(--ink); } .phone .tile .k.on svg { fill: var(--ink); }
 .phone .pic canvas { touch-action: pan-y; }
 
-.phone #style .bar h2 { margin-right: auto; } .phone #view { height: 36px; } .phone #view button { padding: 0 12px; }
+.phone #style { flex-direction: row; flex-wrap: wrap; align-items: center; } .phone #files { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .phone #files .quiet { padding: 0; } .phone #view { height: 36px; } .phone #view button { padding: 0 12px; }
 .phone .profile { width: 100%; } .phone .profile .pick { flex: 1 1 0; height: 40px; font-size: 13px; } .phone .blend { flex: 0 0 74px; height: 40px; }
-.phone .limit { height: 36px; } .phone .limit > span { font-size: 13px; } .phone .limit .code { flex: 1; width: auto; height: 24px; }
+.phone .limit { height: 36px; flex: 1; } .phone .limit > span { font-size: 13px; } .phone .limit .code { flex: 1; width: auto; height: 24px; }
 .phone #space .tiles { --n: 4; }
 .phone #history .bar .quiet { padding: 0 9px; } .phone #history .row { height: 50px; flex: none; overflow-x: auto; padding-top: 6px; scrollbar-width: none; } .phone .shot .x { display: block; width: 22px; height: 22px; line-height: 20px; font-size: 14px; }
 .phone #output .bar { min-height: 20px; } .phone #output .pic { min-height: 24px; } .phone #offline { margin: 0 auto 0 0; font-size: 12px; color: var(--dim); }

@@ -19,6 +19,7 @@ const on = {
   // A new speaker each time the phone hands the sound back, for example after a call.
   speaker({ port, rate }) { speaker?.close(); speaker = port; M._st_prepare(rate); port.onmessage = e => { if (port === speaker) feed(e.data); }; },
   midi(part) { const p = M._st_midi(part), n = M._st_midi_size(); postMessage({ midi: M.HEAPU8.slice(p, p + n) }); },
+  setup() { postMessage({ setup: M.ccall("st_setup", "string", [], []) }); },
   tick() { push(); postMessage({ meter: meter() }); },
 };
 let queue = [];

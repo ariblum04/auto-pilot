@@ -22,6 +22,7 @@ It needs iOS 16.4 or newer.
 - **Locks** keep a control, section or part as it is. Anything you edit by hand is held too.
 - **Touch and hold** a control to release or reset it.
 - **Arrows** beside Play go back and forward through results. **Keep** saves one.
+- **Save setup** and **Open setup** move everything, sounds and effects included, to and from the auto-pilot plugin as a file.
 - **Send MIDI** shares the pattern as a MIDI file, for example to Ableton Live.
 
 ## What's here
