@@ -39,7 +39,7 @@ function findBeat(onset, fps, want) {
   for (let b = 58; b <= 180; b += .25) {
     const beat = fps * 60 / b;
     // Beats, half beats and bars should all repeat. People mostly feel a pulse near 120.
-    cand.push([(near(beat) + .6 * near(beat * 2) + .8 * near(beat * 4) + .3 * near(beat / 2)) * Math.exp(-.5 * (Math.log2(b / 118) / .75) ** 2), b]);
+    cand.push([(near(beat) + .6 * near(beat * 2) + .8 * near(beat * 4) + .3 * near(beat / 2)) * Math.exp(-.5 * (Math.log2(b / 118) / .75) ** 2) * (b > 150 ? .8 : 1), b]);
   }
   const tops = cand.filter(([v], i) => v >= (cand[i - 1]?.[0] ?? 0) && v >= (cand[i + 1]?.[0] ?? 0)).sort((x, y) => y[0] - x[0]).slice(0, 7);
   if (!tops.length) tops.push([1, 120]);

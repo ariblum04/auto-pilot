@@ -13,7 +13,8 @@
 .phone #parts { grid-template-columns: repeat(6, 1fr); gap: 5px; }
 .phone #parts > div { height: 52px; padding: 6px 5px 5px; grid-template-rows: 16px 1fr; gap: 3px; }
 .phone #parts .name { font-size: 11.5px; letter-spacing: -.03em; text-overflow: clip; } .phone #parts .ic { display: none; } .phone #parts canvas { height: 22px; }
-.phone #partbar { display: flex; gap: 6px; align-items: center; height: 38px; } .phone #partbar .go { flex: 1; }
+.phone #partbar { display: flex; gap: 6px; align-items: center; height: 38px; } .phone #partbar .go { flex: 1; padding: 0 4px; white-space: nowrap; } .phone #partbar .quiet { padding: 0 11px; }
+.phone #parts > .solo::after { content: "S"; position: absolute; top: 5px; right: 4px; width: 14px; height: 14px; border-radius: 3px; background: var(--ink); color: var(--bg); font: 600 10px/14px "Geist Mono", monospace; text-align: center; }
 .phone #partbar button { height: 38px; padding: 0 12px; font-size: 13px; border-radius: 5px; }
 .phone .quiet[aria-pressed=true] { background: var(--ink); color: var(--bg); }
 
@@ -80,3 +81,4 @@
 .phone .go:hover { background: var(--ink); color: var(--bg); box-shadow: none; } .phone .go:active { background: var(--accent); color: var(--ink); }
 /* Sideways, the sections scroll and everything else stays put. */
 @media (orientation: landscape) { .phone #partbar { display: none; } .phone :is(#song, #harmony, #pattern, #sound, #effects, #movement) { min-height: 400px; } }
+@media (max-width: 350px) { .phone #partbar .quiet { padding: 0 7px; } .phone #partbar .go { font-size: 11.5px; letter-spacing: -.04em; } .phone #actions > .quiet { width: 42px; } .phone #actions .play { width: 50px; } .phone #actions #randall { font-size: 14px; padding: 0 6px; } .phone #space .bar h2 { font-size: 11px; letter-spacing: -.05em; } .phone #space .bar .go { padding: 0 8px; } .phone #tabs button { padding: 0 1px; font-size: 11px; } }

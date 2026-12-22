@@ -18,6 +18,7 @@ It needs iOS 16.4 or newer.
 - **Randomize all** changes everything. The button above the sections changes only the selected part.
 - **Song** measures a song file saved on your phone, and its pace, key, rhythm, energy and texture become the base for Randomize. The file never leaves the phone.
 - **Limit** caps how far any randomize can go, from subtle changes to complete control.
+- **Solo** plays only the parts you pick, and **Mute** silences one. Both sit above the sections.
 - **Locks** keep a control, section or part as it is. Anything you edit by hand is held too.
 - **Touch and hold** a control to release or reset it.
 - **Arrows** beside Play go back and forward through results. **Keep** saves one.

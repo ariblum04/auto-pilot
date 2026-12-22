@@ -57,7 +57,7 @@ function buildStatic() {
   $("#view").innerHTML = '<button data-solo="0" data-tip="Play and randomize all six parts">Six</button><button data-solo="1" data-tip="Use this copy for the selected part only">One</button>';
   $("#transport").innerHTML = `<button class="play" data-play data-t="do:play" aria-label="Play">${ICON.play}</button><div class="num" id="pos">1.1</div><div class="num" id="bpm" tabindex="0" role="slider" aria-label="Tempo"></div>`;
   $("#parts").innerHTML = PARTS.map((n, k) => `<div data-part="${k}"><div class="head"><button class="name" data-part="${k}">${n}</button>
-    ${ic("M", `mute ${k}`, 0, "Mute " + n)}${ic("lock", `lock part ${k}`, 0, "Lock all of " + n)}${ic("dice", `randpart ${k}`, 0, "Randomize " + n)}</div><canvas></canvas></div>`).join("");
+    ${ic("M", `mute ${k}`, 0, "Mute " + n)}${ic("S", `solopart ${k}`, 0, "Solo " + n)}${ic("lock", `lock part ${k}`, 0, "Lock all of " + n)}${ic("dice", `randpart ${k}`, 0, "Randomize " + n)}</div><canvas></canvas></div>`).join("");
   $("#harmony").innerHTML = header("Harmony", "harm", "randharm", "lock harm 2") +
     `<div class="key"><div class="big"><button data-menu="key"></button> <button data-menu="mode"></button></div><div id="keys">${KEYS.map((k, i) => `<button data-key="${i}">${k}</button>`).join("")}</div></div>
      <div id="prog"></div>
@@ -276,7 +276,7 @@ function targetOf(e) {
   if (d.recall) return "do:recall:" + d.recall;
   if (d.act?.startsWith("mute")) return "p:" + PARTS[+d.act.split(" ")[1]] + ".mute";
   if (d.act?.startsWith("lock p ")) return "do:lock:p:" + def(+d.act.slice(7)).id;
-  if (/^(rand|lock|keep|gohome|sethome|songbase)/.test(d.act || "")) return "do:" + d.act.replaceAll(" ", ":");
+  if (/^(rand|lock|keep|gohome|sethome|songbase|solopart)/.test(d.act || "")) return "do:" + d.act.replaceAll(" ", ":");
   return null;
 }
 const learnable = e => { for (let n = e.closest?.("[data-t], [data-p], [data-dial], [data-dial2], [data-recall], [data-act]"); n; n = n.parentElement?.closest("[data-p]")) if (targetOf(n)) return n; return null; };
@@ -332,7 +332,7 @@ function render() {
     <button class="pick" data-menu="profB"><span>${opt(S.profB)}</span></button>`;
   document.querySelectorAll("[data-solo]").forEach(b => b.setAttribute("aria-pressed", (S.solo >= 0) === (b.dataset.solo === "1")));
   document.querySelectorAll("#parts > div").forEach((e, k) => {
-    const mute = choiceOf(P("mute", k)) === 1; e.classList.toggle("on", k === part); e.classList.toggle("off", mute || (S.solo >= 0 && S.solo !== k)); e.querySelector('[data-act^="mute"]').setAttribute("aria-pressed", mute);
+    const mute = choiceOf(P("mute", k)) === 1; e.classList.toggle("on", k === part); e.classList.toggle("off", mute || (S.solo >= 0 ? S.solo !== k : !!S.soloed && !(S.soloed >> k & 1))); e.querySelector('[data-act^="solopart"]').setAttribute("aria-pressed", !!(S.soloed >> k & 1)); e.querySelector('[data-act^="mute"]').setAttribute("aria-pressed", mute);
   });
   // Harmony
   const [kb, mb] = document.querySelectorAll("#harmony .big button"); kb.textContent = KEYS[S.key]; mb.textContent = D.modes[S.mode].name;

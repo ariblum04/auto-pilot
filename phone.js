@@ -109,8 +109,9 @@
 
     let barKey = "";
     const partbar = () => {
-      const mute = choiceOf(P("mute")) === 1, lock = !!S.partLock[part], key = `${part} ${mute} ${lock}`; if (key === barKey) return; barKey = key;
-      get("partbar").innerHTML = `<button class="quiet" data-act="mute ${part}" aria-pressed="${mute}">Mute</button><button class="quiet" data-act="lock part ${part}" aria-pressed="${lock}">Lock</button><button class="go" data-act="randpart ${part}">Randomize ${PARTS[part].toLowerCase()}</button>`;
+      const mute = choiceOf(P("mute")) === 1, solo = !!(S.soloed >> part & 1), lock = !!S.partLock[part], key = `${part} ${mute} ${lock} ${S.soloed}`; if (key === barKey) return; barKey = key;
+      get("partbar").innerHTML = `<button class="quiet" data-act="mute ${part}" aria-pressed="${mute}">Mute</button><button class="quiet" data-act="solopart ${part}" aria-pressed="${solo}">Solo</button><button class="quiet" data-act="lock part ${part}" aria-pressed="${lock}">Lock</button><button class="go" data-act="randpart ${part}">Randomize ${PARTS[part].toLowerCase()}</button>`;
+      document.querySelectorAll("#parts > div").forEach((e, k) => e.classList.toggle("solo", !!(S.soloed >> k & 1)));
     };
 
     const loop = () => { requestAnimationFrame(loop); if (document.hidden || !get("partbar") || !S || !D) return; partbar(); steps(); };

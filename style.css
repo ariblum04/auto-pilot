@@ -53,7 +53,7 @@ svg { display: block; fill: none; stroke: currentColor; }
 #parts > div.on { background: var(--accent); border-color: var(--ink); }
 #parts > div.off { opacity: .45; }
 #parts > div.on.off { opacity: .75; }
-#parts .head { display: flex; align-items: center; gap: 5px; }
+#parts .head { display: flex; align-items: center; gap: 2px; }
 #parts .name { flex: 1; text-align: left; font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #parts canvas { height: 38px; }
 .ic { width: 20px; height: 20px; border-radius: 3px; display: grid; place-items: center; color: var(--dim); font-size: 11px; flex: none; }
