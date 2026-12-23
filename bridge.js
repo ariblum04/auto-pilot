@@ -4,8 +4,8 @@ const Bridge = { plugin: false, state() {}, meter() {}, defs() {}, send() {}, so
 const Phone = { note() {}, playing: false, midi: null, setup: null };
 
 {
-  const SAVE = "auto-pilot-v1", worker = new Worker("engine-worker.js");
-  let ctx = null, node = null, awake = null, rest = 0, up = null, hearing = false;      // up: settles once the engine feeds the speaker
+  const SAVE = "auto-pilot-v1", TEMPO = "auto-pilot-tempo", worker = new Worker("engine-worker.js");
+  let ctx = null, node = null, awake = null, rest = 0, tempo = 0, up = null, hearing = false;      // up: settles once the engine feeds the speaker
 
   const stay = async () => { try { awake = Phone.playing && navigator.wakeLock ? await navigator.wakeLock.request("screen") : (await awake?.release(), null); } catch {} };
   const connect = async () => {
@@ -47,7 +47,10 @@ const Phone = { note() {}, playing: false, midi: null, setup: null };
   worker.onmessage = ({ data: d }) => {
     if (d.defs) Bridge.defs(JSON.parse(d.defs));
     if (d.state) Bridge.state(JSON.parse(d.state));
-    if (d.meter) Bridge.meter(JSON.parse(d.meter));
+    if (d.meter) {
+      const m = JSON.parse(d.meter); Bridge.meter(m);
+      if (m.bpm !== tempo) { tempo = m.bpm; try { localStorage.setItem(TEMPO, tempo); } catch {} }
+    }
     if (d.save) try { localStorage.setItem(SAVE, d.save); } catch {}
     if (d.midi) { Phone.midi?.(d.midi); Phone.midi = null; }
     if (d.setup) { Phone.setup?.(d.setup); Phone.setup = null; }
@@ -58,6 +61,9 @@ const Phone = { note() {}, playing: false, midi: null, setup: null };
   Bridge.start = () => {
     let saved = null; try { saved = localStorage.getItem(SAVE); } catch {}
     worker.postMessage({ saved });
+    // The engine's own state leaves the tempo out, because in Live it belongs to the Set.
+    try { tempo = +localStorage.getItem(TEMPO) || 0; } catch {}
+    if (tempo) worker.postMessage({ cmd: `tempo ${tempo}` });
     setInterval(() => { if (!document.hidden) worker.postMessage({ tick: 1 }); }, 33);
   };
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { stay(); if (Phone.playing) ctx?.resume().catch(() => {}); } });

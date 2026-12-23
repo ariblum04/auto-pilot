@@ -70,7 +70,7 @@
     const done = async keep => {
       if (over) return; over = true;
       const name = store.tidy(field.value);
-      if (keep && name && name !== x.name) try { const t = free(name); await store.rename(x.id, t); mark(x.id, t); } catch (e) { failed(e); }
+      if (keep && name && name !== x.name) try { const t = free(name); await store.rename(x.id, t); if (!store.edit) send(`editname ${x.id}\x1f${x.id}\x1f${t}`); } catch (e) { failed(e); }
       naming = false; refresh();
     };
     field.addEventListener("blur", () => done(true));
