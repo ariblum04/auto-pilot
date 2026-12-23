@@ -24,9 +24,10 @@ It needs iOS 16.4 or newer.
 - **Arrows** beside Play go back and forward through results. **Keep** saves one.
 - **Timeline** sets which parts play when. Drag across a row to switch blocks on or off, or randomize the whole form.
 - **Mixer** puts every volume and duck side by side. Tap a part's name for its pan, low cut, width and recovery.
-- **Distant dub**, on the Song tab, is a dark ready-made starting point.
+- **Styles**, on the Main tab, are 22 genres that Randomize leans on. Pick two and blend between them. **Start from**, on the Song tab, builds a new track in the chosen one.
+- **Dub** is an effect of its own: a dark echo and reverb that rises on every kick, with a send for each part and a dry/wet.
 - **Hear**, on the Sound tab, plays one sound on its own. **Repeat** keeps it going while you change it.
-- **Recordings**: under Atmosphere, on the Sound tab, set Type to Recording for 34 nature and industrial recordings.
+- **Recordings**: under Atmosphere, on the Sound tab, set Type to Recording for 55 nature, industrial and human recordings.
 - **Setups** keeps everything, sounds, effects and timeline included, under a name you choose. **Share to Ableton** sends a saved setup to the auto-pilot plugin as a file, and **Open a file from Ableton** brings one back.
 - **Send MIDI** shares the pattern as a MIDI file, for example to Ableton Live.
 
@@ -42,7 +43,7 @@ These are the finished app files, ready to host as they are. There is nothing to
 | `arrange.js` | The timeline and mixer |
 | `engine.js`, `engine-worker.js`, `speaker.js` | The sound engine, compiled from C++, and playback |
 | `setups.js` | Saved setups |
-| `recordings.pack` | The nature and industrial recordings |
+| `recordings.pack` | The nature, industrial and human recordings |
 | `sw.js`, `manifest.webmanifest`, icons | Offline storage and the home screen icon |
 
 The Geist Mono font is under the SIL Open Font License, in `geist-mono-OFL.txt`. The recordings are CC0 or public domain, listed in `recordings-sources.md`.

@@ -68,6 +68,10 @@ function buildStatic() {
      ${ic("lock", "lock harm 0", 0, "Lock key")}<span class="unit">key</span>${ic("lock", "lock harm 1", 0, "Lock mode")}<span class="unit">mode</span><button class="quiet" id="link" data-tip="Linked copies of auto-pilot on other tracks share this key, progression and swing"></button></div>`;
   $("#space").innerHTML = header("Space and master", "space", "randspace", "lock space 0") +
     `<div class="tiles">${[["rdecay", "Reverb"], ["rdamp", "Dark"], ["delayamt", "Delays"], ["reverbamt", "Sends"], ["duck", "Duck"], ["density", "Density"], ["glide", "Glide"], ["master", "Master"]].map(([g, n]) => tile(G(g), n)).join("")}</div>`;
+  const row = (name, list) => `<div class="group"><h3>${name}</h3><div class="tiles" style="--n:${list.length}">${list.map(([i, n]) => tile(i, n)).join("")}</div></div>`;
+  $("#dub").innerHTML = `<div class="who"><div class="bar"><h2 data-tip="One dark, wide echo and reverb far behind the music, rising on every kick. Measured from Bamboo Pillars.">Distant dub</h2>${ic("lock", "lock dub 0", 0, "Lock distant dub")}</div>
+      <div class="bar"><button class="quiet" id="dubSends" data-act="dubsends"></button><button class="go" data-act="randdub" data-tip="Changes the effect's sound, as far as the master's dial allows. Sends and dry/wet stay.">Randomize</button></div></div>
+    ${row("All of it", [[G("dubmix"), "Dry/wet"]])}${row("How much of each part goes in", PARTS.map((n, k) => [P("dub", k), n === "Percussion" ? "Perc" : n === "Atmosphere" ? "Atmos" : n]))}${row("Sound", [["dubtone", "Dark"], ["dubtime", "Echo"], ["dubfeed", "Repeat"], ["dublen", "Length"], ["dubswell", "Swell"], ["dubwidth", "Width"]].map(([g, n]) => [G(g), n]))}`;
   $("#history").innerHTML = `<div class="bar"><h2>History</h2><button class="quiet" id="holdMode" data-tip="When on, anything you change by hand is held through Randomize"></button><button class="quiet" id="back" data-t="do:back">Back</button><button class="quiet" id="fwd" data-t="do:forward">Forward</button><button class="go" data-act="keep">Keep</button></div><div class="row"></div>`;
   $("#output").innerHTML = `<div class="bar"><h2>Output</h2><span class="num" id="peak"></span></div><div class="pic"><canvas id="scope"></canvas></div>`;
 }
@@ -306,7 +310,7 @@ function targetOf(e) {
   if (d.recall) return "do:recall:" + d.recall;
   if (d.act?.startsWith("mute")) return "p:" + PARTS[+d.act.split(" ")[1]] + ".mute";
   if (d.act?.startsWith("lock p ")) return "do:lock:p:" + def(+d.act.slice(7)).id;
-  if (/^(rand|lock|keep|gohome|sethome|songbase|solopart|distant)/.test(d.act || "")) return "do:" + d.act.replaceAll(" ", ":");
+  if (/^(rand|lock|keep|gohome|sethome|songbase|stylebase|solopart|dubsends)/.test(d.act || "")) return "do:" + d.act.replaceAll(" ", ":");
   return null;
 }
 const learnable = e => { for (let n = e.closest?.("[data-t], [data-p], [data-dial], [data-dial2], [data-recall], [data-act]"); n; n = n.parentElement?.closest("[data-p]")) if (targetOf(n)) return n; return null; };
@@ -351,17 +355,18 @@ function render() {
   // Dials, locks, held counts
   const dials = { harm: S.varyHarm, space: S.varySpace, limit: S.limit }; for (let l = 0; l < 4; l++) dials["l" + l] = S.vary[part][l];
   document.querySelectorAll("[data-dial]").forEach(e => { const x = dials[e.dataset.dial]; e.querySelector("i").style.setProperty("--x", x * 100 + "%"); e.querySelector("b").textContent = Math.round(x * 100); e.style.setProperty("--cap", S.limit * 100 + "%"); e.classList.toggle("capped", e.dataset.dial !== "limit" && x > S.limit); e.setAttribute("aria-valuenow", Math.round(x * 100)); });
-  const lockState = { "part": a => S.partLock[a[0]], "layer": a => S.layerLock[a[1]][a[0]], "block": a => S.blockLock[a[1]][a[0]], "harm": a => S.harmLock[a[0]], "space": () => S.spaceLock };
+  const lockState = { "part": a => S.partLock[a[0]], "layer": a => S.layerLock[a[1]][a[0]], "block": a => S.blockLock[a[1]][a[0]], "harm": a => S.harmLock[a[0]], "space": () => S.spaceLock, "dub": () => S.dubLock };
   document.querySelectorAll('.ic[data-act^="lock "]').forEach(b => { const [, w, ...a] = b.dataset.act.split(" "); b.setAttribute("aria-pressed", !!lockState[w](a.map(Number))); });
-  $("#harmony").classList.toggle("locked", !!S.harmLock[2]); $("#space").classList.toggle("locked", !!S.spaceLock);
+  $("#harmony").classList.toggle("locked", !!S.harmLock[2]); $("#space").classList.toggle("locked", !!S.spaceLock); $("#dub").classList.toggle("locked", !!S.dubLock);
+  const sent = PARTS.some((n, k) => S.v[P("dub", k)] > 0), sends = $("#dubSends"); sends.textContent = sent ? "Clear sends" : "Set sends"; sends.dataset.tip = sent ? "Take every part back out" : "Send the atmosphere, chords, lead and percussion in, as a place to start"; $("#dub").classList.toggle("idle", !sent || S.v[G("dubmix")] === 0);
   ["pattern", "sound", "effects", "movement"].forEach((id, l) => $("#" + id).classList.toggle("locked", !!(S.layerLock[part][l] || S.partLock[part])));
   document.querySelectorAll("[data-block]").forEach(b => b.classList.toggle("locked", !!S.blockLock[part][BLOCK[b.dataset.block]]));
   document.querySelectorAll("[data-held]").forEach(e => { const n = heldIn(e.dataset.held).count; e.hidden = !n; e.textContent = n + " held"; });
   // Top bar and parts
-  const opt = i => i < D.profiles.length ? esc(D.profiles[i].name) : "Your song";
-  $("#profile").innerHTML = `<button class="pick" data-menu="profA" data-tip="Artist profile: what Randomize is likely to choose"><span>${opt(S.profA)}</span></button>
-    <div class="dial blend" data-dial2="blend" tabindex="0" role="slider" aria-label="Blend between the two profiles" aria-valuenow="${Math.round(S.blend * 100)}" data-tip="Blend toward the second profile"><div class="code" style="width:100%"><i style="--x:${S.blend * 100}%"></i></div></div>
-    <button class="pick" data-menu="profB"><span>${opt(S.profB)}</span></button>`;
+  const opt = i => esc(D.profiles[i].name), tip = i => { const p = D.profiles[i]; return esc(p.about ? `${p.name}. ${p.about}` : p.name); };
+  $("#profile").innerHTML = `<button class="pick" data-menu="profA" data-tip="Randomize leans on this style: ${tip(S.profA)}"><span>${opt(S.profA)}</span></button>
+    <div class="dial blend" data-dial2="blend" tabindex="0" role="slider" aria-label="Blend between the two styles" aria-valuenow="${Math.round(S.blend * 100)}" data-tip="Blend toward the second style"><div class="code" style="width:100%"><i style="--x:${S.blend * 100}%"></i></div></div>
+    <button class="pick" data-menu="profB" data-tip="The style to blend toward: ${tip(S.profB)}"><span>${opt(S.profB)}</span></button>`;
   document.querySelectorAll("[data-solo]").forEach(b => b.setAttribute("aria-pressed", (S.solo >= 0) === (b.dataset.solo === "1")));
   document.querySelectorAll("#parts > div").forEach((e, k) => {
     const mute = choiceOf(P("mute", k)) === 1; e.classList.toggle("on", k === part); e.classList.toggle("off", mute || (S.solo >= 0 ? S.solo !== k : !!S.soloed && !(S.soloed >> k & 1))); e.querySelector('[data-act^="solopart"]').setAttribute("aria-pressed", !!(S.soloed >> k & 1)); e.querySelector('[data-act^="mute"]').setAttribute("aria-pressed", mute);
@@ -564,16 +569,35 @@ function openMenu(at, kind, i) {
   let items, now, pick;
   if (kind === "key") { items = KEYS; now = S.key; pick = q => `key ${q}`; }
   else if (kind === "mode") { items = D.modes.map(m => m.name); now = S.mode; pick = q => `mode ${q}`; }
-  else if (kind === "profA" || kind === "profB") { items = D.profiles.map(p => `${p.name}  ${p.lo}\u2013${p.hi} BPM`); if (S.song) items.push(`Your song  ${Math.round(S.song.bpm)} BPM`); now = S[kind]; if (kind === "profA") items.push("Start again: distant dub"); pick = q => kind === "profA" && q === items.length - 1 ? "distant" : kind === "profA" ? `prof ${q} ${S.profB} ${S.blend}` : `prof ${S.profA} ${q} ${S.blend}`; }
+  else if (kind === "profA" || kind === "profB") return openStyles(at, kind);
   else { items = def(i).choices.split("|"); now = choiceOf(i); pick = q => `p ${i} ${(q + .5) / items.length}`; }
   const m = $("#menu"); menuFrom = at;
   m.innerHTML = items.map((t, q) => `<button role="option" data-pick="${q}" aria-selected="${q === now}"${t === "Sample" || (t === "Recording" && !S.recs) ? " disabled" : ""}>${esc(t)}${t === "Sample" ? " (needs a folder)" : t === "Recording" && !S.recs ? " (still loading)" : ""}</button>`).join("");
-  if (kind !== "key" && kind !== "mode" && def(i)?.id === "Atmosphere.rec") for (const q of [D.recs.findIndex(r => r.industrial), 0]) m.children[q].insertAdjacentHTML("beforebegin", `<small>${q ? "Industrial" : "Nature"}</small>`);
+  if (kind !== "key" && kind !== "mode" && def(i)?.id === "Atmosphere.rec") ["Nature", "Industrial", "Human"].forEach((name, g) => {      // the list grows at its end, so the menu sorts it
+    m.insertAdjacentHTML("beforeend", `<small>${name}</small>`); D.recs.forEach((r, q) => r.group === g && m.append(m.querySelector(`[data-pick="${q}"]`)));
+  });
   placeMenu(at);
   m.onclick = e => { const o = e.target.closest("[data-pick]"); if (o && !o.disabled) { send(pick(+o.dataset.pick)); if (kind === "profA" && !Bridge.live && +o.dataset.pick < items.length - 1) { const p = D.profiles[+o.dataset.pick] || { lo: S.song.bpm, hi: S.song.bpm }; send(`tempo ${Math.round((p.lo + p.hi) / 2)}`); } closeMenu(); } };
-  m.querySelector("[aria-selected=true]")?.focus({ preventScroll: true });
+  const on = m.querySelector("[aria-selected=true]"); on?.focus({ preventScroll: true }); if (on) m.scrollTop = on.offsetTop - m.clientHeight / 2;
 }
-function closeMenu() { const m = $("#menu"); if (!m.hidden) { m.hidden = true; menuFrom?.isConnected && menuFrom.focus({ preventScroll: true }); } }
+// The styles, sorted by family. The six artists of the first editions only show up as a name when an older setup uses one.
+function openStyles(at, kind) {
+  const m = $("#menu"), first = D.profiles.findIndex(p => p.family), song = first - 1, families = [...new Set(D.profiles.slice(first).map(p => p.family))], now = S[kind]; menuFrom = at;
+  const item = (q, name, tempo, about) => `<button role="option" data-pick="${q}" aria-selected="${q === now}"><b>${esc(name)}</b><i>${tempo}</i><span>${esc(about)}</span></button>`;
+  m.className = "styles"; m.style.setProperty("--n", families.length);
+  m.innerHTML = `<p>${kind === "profA" ? "Randomize leans on this style" : "Blend toward this style, as far as the bar between them says"}</p>` + (S.song ? `<div class="wide">${item(song, "Your song", Math.round(S.song.bpm), S.song.name)}</div>` : "") +
+    families.map(f => `<div><small>${esc(f)}</small>${D.profiles.map((p, q) => [p, q]).filter(([p]) => p.family === f).sort((x, y) => x[0].lo + x[0].hi - y[0].lo - y[0].hi).map(([p, q]) => item(q, p.name, `${p.lo}\u2013${p.hi}`, p.about)).join("")}</div>`).join("");
+  placeMenu(at);
+  m.onclick = e => {
+    const o = e.target.closest("[data-pick]"); if (!o) return;
+    const q = +o.dataset.pick, p = q === song ? { lo: S.song.bpm, hi: S.song.bpm } : D.profiles[q];
+    send(kind === "profA" ? `prof ${q} ${S.profB} ${S.blend}` : `prof ${S.profA} ${q} ${S.blend}`);
+    if (kind === "profA" && !Bridge.live) send(`tempo ${Math.round((p.lo + p.hi) / 2)}`);
+    closeMenu();
+  };
+  const on = m.querySelector("[aria-selected=true]"); (on || m.querySelector("button")).focus({ preventScroll: true }); if (on) m.scrollTop = on.offsetTop - m.clientHeight / 2;
+}
+function closeMenu() { const m = $("#menu"); if (!m.hidden) { m.hidden = true; m.className = ""; menuFrom?.isConnected && menuFrom.focus({ preventScroll: true }); } }
 let tipTimer = 0;
 const hideTip = () => { clearTimeout(tipTimer); $("#tip").hidden = true; };
 addEventListener("pointerover", e => {
@@ -583,7 +607,7 @@ addEventListener("pointerover", e => {
 
 // The plugin window and wide browser windows scale the whole face; narrow ones stack it.
 let scale = 1;
-const TALL = 880;
+const TALL = 962;
 function fit() {
   const wide = Bridge.plugin || innerWidth >= 1000, a = $("#app");
   scale = wide ? (Bridge.plugin ? Math.min(innerWidth / 1200, innerHeight / TALL) : Math.min(innerWidth / 1200, Math.max(innerHeight / TALL, innerWidth / 1200 * .8))) : 1;

@@ -39,7 +39,7 @@ onmessage = e => { queue ? queue.push(e.data) : run(e.data); };
   const waiting = queue; queue = null; waiting.forEach(run);
   // The recordings are large, so the app opens first and they follow. Without them everything else still plays.
   try {
-    const r = await fetch("recordings.pack?ad1835c1"); if (!r.ok) throw 0;
+    const r = await fetch("recordings.pack?b2ced0bd"); if (!r.ok) throw 0;
     const b = new Uint8Array(await r.arrayBuffer()), room = M._st_pack_room(b.length);
     M.HEAPU8.set(b, room); M._st_pack_open(); seen = -1; push();
   } catch { postMessage({ norecordings: true }); }

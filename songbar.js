@@ -5,22 +5,24 @@ const songBox = $("#song");
 const songRow = (label, x, tip) => `<div class="sm" data-tip="${tip}"><span>${label}</span><div class="code"><i style="--x:${Math.round(x * 100)}%"></i></div><b>${Math.round(x * 100)}</b></div>`;
 const songTime = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
+const songStyle = () => D.profiles[S.blend > .5 ? S.profB : S.profA].name;
+
 function renderSong() {
-  if (!songBox || !S) return;
+  if (!songBox || !S || !D) return;
   const s = S.song;
   if (s && s.data !== songKey) { songKey = s.data; songUnits = Song.unpack(s); }
   if (!s) { songKey = ""; songUnits = null; }
   const live = M ? M.bpm : 0, off = s && live && Math.abs(live / s.bpm - 1) > .01;
-  const made = JSON.stringify([s && [s.data.length, s.name, s.a, s.b, s.bpm, s.energy, s.key], songBusy, songNote, off && Math.round(live), !!songSound]);
+  const made = JSON.stringify([!s && songStyle(), s && [s.data.length, s.name, s.a, s.b, s.bpm, s.energy, s.key], songBusy, songNote, off && Math.round(live), !!songSound]);
   if (made === songMade) return;
   songMade = made;
   const file = '<input type="file" id="songFile" accept="audio/*,.mp3,.wav,.aif,.aiff,.m4a,.flac,.autopilot,.json" hidden>';
   if (songBusy) songBox.innerHTML = `<div class="ask"><b>Listening to ${esc(songBusy.name)}</b><div class="dial"><div class="code" style="width:420px"><i style="--x:${songBusy.done}%"></i></div><b>${songBusy.done}</b></div></div>`;
-  else if (!s) songBox.innerHTML = `<div class="ask"><b>Drop a song here to randomize from it</b><button class="go" id="songPick">Choose a file</button><span>${esc(songNote || "Its pace, key, energy and texture become the base, measured on this computer.")}</span><button class="quiet" data-act="distant" data-tip="A dark, far-off starting point measured from Bamboo Pillars: the atmosphere swells on every kick. Back undoes it.">Distant dub</button></div>${file}`;
+  else if (!s) songBox.innerHTML = `<div class="ask"><b>Drop a song here to randomize from it</b><button class="go" id="songPick">Choose a file</button><span>${esc(songNote || "Its pace, key, energy and texture become the base.")}</span><i class="or">or</i><button class="quiet" data-act="stylebase" data-tip="Builds a new track in the chosen style, or the blend of two. Locks stay, and Back undoes it.">Start from ${esc(songStyle())}</button></div>${file}`;
   else {
     const mode = s.modes.indexOf(Math.max(...s.modes)), all = s.a === 0 && s.b >= songUnits.units.length, sec = q => songTime(q / songUnits.units.length * s.secs);
     songBox.innerHTML = `<div class="who"><b data-tip="${esc(s.name)}">${esc(s.name)}</b><span>${esc(songNote) || (all ? "Whole song" : `${sec(s.a)} to ${sec(s.b)}`)}</span>
-      <div><button class="quiet" id="songPick">Replace</button><button class="quiet" id="songOff" data-tip="Go back to the artist profiles. The sounds you have now stay.">Remove</button></div></div>
+      <div><button class="quiet" id="songPick">Replace</button><button class="quiet" id="songOff" data-tip="Go back to the styles. The sounds you have now stay.">Remove</button></div></div>
       <canvas id="songMap" tabindex="0" role="img" aria-label="The song over time. Drag to randomize from one part of it, double-click for the whole song."></canvas>
       <div class="facts"><div><div class="num">${+s.bpm.toFixed(1)}<small>BPM</small></div>${songSound ? '<span class="half"><button class="quiet" data-times=".5" data-tip="Half this tempo">\u00f72</button><button class="quiet" data-times="2" data-tip="Double this tempo">\u00d72</button></span>' : ""}</div>
       <div><div class="num">${KEYS[s.key]} <small>${esc(D.modes[mode].name)}</small></div>${off ? `<button class="quiet" data-tempo="${s.bpm}" data-tip="${Bridge.live ? "Live is" : "Playing"} at ${Math.round(live)} BPM. This changes it to the song's tempo.">Set ${Math.round(s.bpm)} BPM</button>` : s.sure < .1 ? '<small class="hint">Key unclear</small>' : ""}</div></div>

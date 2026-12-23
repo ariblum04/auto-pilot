@@ -31,7 +31,7 @@
   addEventListener("click", e => { if (swallow && !e.target.closest("#menu")) { swallow = false; e.stopPropagation(); e.preventDefault(); } }, true);
 
   if (small) {
-    const TABS = [["main", "Main"], ["song", "Song"], ["timeline", "Timeline"], ["mixer", "Mixer"], ["harmony", "Harmony"], ["pattern", "Pattern"], ["sound", "Sound"], ["effects", "Effects"], ["movement", "Move"], ["setups", "Setups"]];
+    const TABS = [["main", "Main"], ["song", "Song"], ["timeline", "Timeline"], ["mixer", "Mixer"], ["dub", "Dub"], ["harmony", "Harmony"], ["pattern", "Pattern"], ["sound", "Sound"], ["effects", "Effects"], ["movement", "Move"], ["setups", "Setups"]];
     const SHORT = ["Kick", "Perc", "Bass", "Chords", "Lead", "Atmos"];
     let page = 0, shown = "", pages = 1;
     const tab = t => {
@@ -102,7 +102,7 @@
     new MutationObserver(() => {
       const box = get("song"), b = box.querySelector(".ask b"), t = box.querySelector(".ask span"), row = box.querySelector(".who div");
       if (b?.textContent.startsWith("Drop a song")) b.textContent = "Randomize from a song";
-      if (t?.textContent.includes("on this computer")) t.textContent = "Pick a file saved on your phone. Its pace, key, rhythm, energy and texture become the base. The file never leaves your phone.";
+      if (t?.textContent.startsWith("Its pace")) t.textContent = "Pick a file saved on your phone. Its pace, key, rhythm, energy and texture become the base. The file never leaves your phone.";
       if (row && !get("songall") && S?.song && songUnits && !(S.song.a === 0 && S.song.b >= songUnits.units.length)) {
         const all = el("button", "songall", "Whole song"); all.className = "quiet"; all.addEventListener("click", () => useSong(S.song.name, songUnits)); row.append(all);
       }
@@ -112,7 +112,6 @@
     new MutationObserver((_, o) => {
       const names = document.querySelectorAll("#mixer .strip .name"); if (names.length < 7) return; o.disconnect();
       names.forEach((b, k) => { b.setAttribute("aria-label", b.textContent); b.textContent = [...SHORT, "All"][k]; });
-      document.querySelectorAll("#mixer .fader .l").forEach(l => { if (l.textContent === "Volume") l.textContent = "Vol"; });
     }).observe(get("mixer"), { childList: true });
 
     let barKey = "";
