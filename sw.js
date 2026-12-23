@@ -1,5 +1,5 @@
 // Keeps the whole app on the phone, so it opens and plays with no connection.
-const CACHE = "auto-pilot-1eb2fe8053df";
+const CACHE = "auto-pilot-b1f6620e70d0";
 const FILES = ["./", "index.html", "style.css", "phone.css", "app.js", "song.js", "songbar.js", "arrange.js", "setups.js", "phone.js", "bridge.js", "engine-worker.js", "engine.js",
   "speaker.js", "geist-mono.woff2", "manifest.webmanifest", "icon-180.png", "icon-512.png"];
 // The recordings are large and rarely change, so an update keeps the ones it has. The app installs without them if

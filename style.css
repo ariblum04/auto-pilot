@@ -15,7 +15,7 @@ h1, h2, h3 { margin: 0; font-size: 13px; font-weight: 600; }
 canvas { display: block; width: 100%; touch-action: none; }
 svg { display: block; fill: none; stroke: currentColor; }
 
-#app { width: 1200px; height: 962px; padding: 10px; display: grid; grid-template-rows: 40px 72px 78px minmax(0, 1fr); gap: 8px; transform-origin: 0 0; }
+#app { width: 1200px; height: 982px; padding: 10px; display: grid; grid-template-rows: 40px 72px 78px minmax(0, 1fr); gap: 8px; transform-origin: 0 0; }
 #top { display: flex; align-items: center; gap: 10px; }
 .spacer { flex: 1; }
 .brand { display: flex; align-items: center; gap: 9px; margin-right: 6px; }
@@ -61,7 +61,7 @@ svg { display: block; fill: none; stroke: currentColor; }
 .ic:hover { color: var(--ink); background: rgb(211 218 217 / .12); }
 .ic[aria-pressed=true] { background: var(--ink); color: var(--bg); }
 
-main { display: grid; gap: 8px; min-height: 0; grid-template-columns: repeat(24, minmax(0, 1fr)); grid-template-rows: 256px minmax(0, 1fr) 96px 80px; }
+main { display: grid; gap: 8px; min-height: 0; grid-template-columns: repeat(24, minmax(0, 1fr)); grid-template-rows: 276px minmax(0, 1fr) 96px 80px; }
 #harmony { grid-column: 1 / 10; } #pattern { grid-column: 10 / 25; }
 #sound { grid-column: 1 / 8; } #effects { grid-column: 8 / 19; } #movement { grid-column: 19 / 25; }
 #dub { grid-column: 1 / -1; order: 1; } #space { grid-column: 1 / 13; } #history { grid-column: 13 / 21; } #output { grid-column: 21 / 25; }
@@ -104,6 +104,8 @@ section.locked { background: repeating-linear-gradient(135deg, rgb(113 90 90 / .
 #keys button { background: rgb(55 53 62 / .7); border-radius: 2px; font-size: 10.5px; color: var(--dim); }
 #keys button.in { background: rgb(211 218 217 / .3); color: var(--ink); } #keys button.root { background: var(--ink); color: var(--bg); font-weight: 600; }
 #chordEdit { flex: none; }
+#moves { flex: none; display: flex; gap: 6px; height: 24px; } #moves .tabs { display: flex; gap: 3px; flex: 1; } #moves .tabs button { min-width: 26px; padding: 0 6px; border-radius: 4px; background: var(--well); font-size: 12px; } #moves .tabs button:hover { background: rgb(211 218 217 / .12); } #moves .tabs button[aria-pressed=true] { background: var(--ink); color: var(--bg); font-weight: 600; } #moves .tabs .now:not([aria-pressed=true]) { background: var(--accent); } #moves .tabs .now { text-decoration: underline; text-underline-offset: 3px; } #moves .wide { padding: 0 10px; }
+#moves .steps span { min-width: 58px; font-size: 12px; } #moves .steps button { width: 17px; } #moves .quiet { height: 24px; min-width: 40px; padding: 0 6px; } #moves .quiet[aria-pressed=true] { background: var(--accent); }
 #prog { flex: 1; display: flex; gap: 4px; min-height: 0; }
 #prog button { position: relative; flex: var(--b) 1 0; min-width: 48px; background: var(--well); border-radius: 4px; padding: 6px 8px; display: flex; flex-direction: column; justify-content: space-between; text-align: left; overflow: hidden; }
 #prog button b { font-size: 21px; line-height: 22px; font-weight: 500; letter-spacing: -.04em; white-space: nowrap; } #prog small { color: var(--dim); font-size: 11px; white-space: nowrap; }
@@ -218,3 +220,5 @@ html #sound.tape .rec + .tiles .tile:first-child .v.v { font-size: 11.6px; lette
 #menu.styles small { font-size: 12px; border-bottom: 1px solid var(--line); margin-bottom: 4px; } #menu.styles button[aria-selected=true] { background: var(--ink); }
 @media (max-width: 999px) { #menu.styles:not([hidden]) { display: block; width: min(340px, 94vw); } }
 #song .ask .or { font-style: normal; color: var(--dim); }
+.phone #moves { flex-wrap: wrap; height: auto; } .phone #moves .tabs { flex: 1 0 100%; } .phone #moves .tabs button { flex: 1; } .phone #moves :is(.tabs button, .quiet, .steps) { height: 40px; font-size: 14px; } .phone #moves .steps { flex: 1; justify-content: space-between; } .phone #moves .steps button { width: 40px; height: 38px; }
+.phone #moves .quiet { color: var(--ink) !important; }

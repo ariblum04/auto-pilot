@@ -25,6 +25,7 @@ It needs iOS 16.4 or newer.
 - **Timeline** sets which parts play when. Drag across a row to switch blocks on or off, or randomize the whole form.
 - **Mixer** puts every volume and duck side by side. Tap a part's name for its pan, low cut, width and recovery.
 - **Styles**, on the Main tab, are 22 genres that Randomize leans on. Pick two and blend between them. **Start from**, on the Song tab, builds a new track in the chosen one.
+- **Moving chords**, on the Harmony tab, go from the home progression to up to three others and back, after as many bars as you choose.
 - **Dub** is an effect of its own: a dark echo and reverb that rises on every kick, with a send for each part and a dry/wet.
 - **Hear**, on the Sound tab, plays one sound on its own. **Repeat** keeps it going while you change it.
 - **Recordings**: under Atmosphere, on the Sound tab, set Type to Recording for 55 nature, industrial and human recordings.

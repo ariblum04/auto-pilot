@@ -14,7 +14,7 @@ const ICON = {
 };
 
 let D = null, S = null, M = null;            // definitions, state, meters
-let part = KICK, sel = { lane: 0, step: 0 }, chordSel = 0, idx = {}, built = -1;
+let part = KICK, sel = { lane: 0, step: 0 }, chordSel = 0, chordTab = 0, adding = 0, idx = {}, built = -1;
 const shuffleUntil = {};
 const send = t => Bridge.send(t);
 const P = (id, k = part) => idx[PARTS[k] + "." + id];
@@ -62,6 +62,7 @@ function buildStatic() {
     ${ic("M", `mute ${k}`, 0, "Mute " + n)}${ic("S", `solopart ${k}`, 0, "Solo " + n)}${ic("lock", `lock part ${k}`, 0, "Lock all of " + n)}${ic("dice", `randpart ${k}`, 0, "Randomize " + n)}</div><canvas></canvas></div>`).join("");
   $("#harmony").innerHTML = header("Harmony", "harm", "randharm", "lock harm 2") +
     `<div class="key"><div class="big"><button data-menu="key"></button> <button data-menu="mode"></button></div><div id="keys">${KEYS.map((k, i) => `<button data-key="${i}">${k}</button>`).join("")}</div></div>
+     <div id="moves"></div>
      <div id="prog"></div>
      <div class="tiles" style="--n:5" id="chordEdit"></div>
      <div class="bar"><button class="quiet" data-act="addchord">Add</button><button class="quiet" data-act="cutchord">Remove</button><button class="quiet" id="snap" data-tip="Notes you play on a keyboard move to the nearest note in the key"></button><span style="flex:1"></span>
@@ -139,15 +140,21 @@ function drawPart(c, k) {
 
 const ROWS = { [KICK]: 8, [PERC]: 4, [BASS]: 9, [CHORDS]: 8, [LEAD]: 14, [ATMOS]: 8 };
 const LEFT = 58;
+// The home progression is 0, and 1 to 3 are the ones it moves to.
+const chordsOf = t => t ? S.moves.to[t - 1] : S.chords, voicingOf = t => t ? S.moveVoicing[t - 1] : S.voicing, inTab = () => chordTab ? `in ${chordTab} ` : "";
+const BARS = [1, 2, 4, 8, 12, 16, 24, 32, 48, 64];
+// The chord that plays now, how far through it is, and its progression.
 function chordNow() {
-  let bar = M && M.run ? Math.floor(M.beat / 4) : 0; const total = S.chords.reduce((a, c) => a + c[3], 0);
-  bar %= total;
-  for (let i = 0; i < S.chords.length; i++) { if (bar < S.chords[i][3]) return [i, (bar + (M && M.run ? M.beat / 4 % 1 : 0)) / S.chords[i][3]]; bar -= S.chords[i][3]; }
-  return [0, 0];
+  let bar = M && M.run ? Math.floor(M.beat / 4) : 0, tab = 0; const m = S.moves, round = m.stay + m.away;
+  if (m.on && m.to.length) { bar %= round * m.to.length; tab = Math.floor(bar / round) + 1; bar %= round; if (bar < m.stay) tab = 0; else bar -= m.stay; }
+  const list = chordsOf(tab); bar %= list.reduce((a, c) => a + c[3], 0);
+  for (let i = 0; i < list.length; i++) { if (bar < list[i][3]) return [i, (bar + (M && M.run ? M.beat / 4 % 1 : 0)) / list[i][3], tab]; bar -= list[i][3]; }
+  return [0, 0, tab];
 }
+const chordAt = () => { const [i, , t] = chordNow(); return chordsOf(t)[i]; };
 function degreeName(deg) {
   const m = D.modes[S.mode], semis = d => { while (!((m.active >> (d % 7)) & 1)) d--; return Math.floor(d / 7) * 12 + m.step[d % 7]; };
-  return KEYS[(S.key + semis(S.chords[chordNow()[0]][0] + deg)) % 12];
+  return KEYS[(S.key + semis(chordAt()[0] + deg)) % 12];
 }
 function drawGrid() {
   const c = $("#grid"); if (!c) return;
@@ -375,9 +382,12 @@ function render() {
   const [kb, mb] = document.querySelectorAll("#harmony .big button"); kb.textContent = KEYS[S.key]; mb.textContent = D.modes[S.mode].name;
   const mode = D.modes[S.mode]; const inKey = new Set(mode.step.filter((_, d) => mode.active >> d & 1).map(x => (x + S.key) % 12));
   document.querySelectorAll("#keys button").forEach((b, i) => { b.className = i === S.key ? "root" : inKey.has(i) ? "in" : ""; });
-  chordSel = clamp(chordSel, 0, S.chords.length - 1);
-  $("#prog").innerHTML = S.chords.map((c, i) => `<button data-chord="${i}" class="${c[5] ? "held " : ""}${i === chordSel ? "sel" : ""}" style="--b:${Math.sqrt(c[3])}"><b>${chordLabel(c)}</b><small>${S.voicing[i].slice(0, S.chords.length > 5 ? 0 : 4).map(n => KEYS[n % 12]).join(" ")}</small><small>${c[3]} ${c[3] === 1 ? "bar" : "bars"}</small><i></i></button>`).join("");
-  const c = S.chords[chordSel];
+  if (adding && S.moves.to.length === adding) { chordTab = adding; chordSel = adding = 0; }      // show what was just added
+  chordTab = clamp(chordTab, 0, S.moves.to.length); const chords = chordsOf(chordTab), voicing = voicingOf(chordTab);
+  chordSel = clamp(chordSel, 0, chords.length - 1);
+  renderMoves();
+  $("#prog").innerHTML = chords.map((c, i) => `<button data-chord="${i}" class="${c[5] ? "held " : ""}${i === chordSel ? "sel" : ""}" style="--b:${Math.sqrt(c[3])}"><b>${chordLabel(c)}</b><small>${voicing[i].slice(0, chords.length > 5 ? 0 : 4).map(n => KEYS[n % 12]).join(" ")}</small><small>${c[3]} ${c[3] === 1 ? "bar" : "bars"}</small><i></i></button>`).join("");
+  const c = chords[chordSel];
   $("#chordEdit").innerHTML = sTile("c0", "Chord", chordLabel([c[0], 0, 0, 0, c[4]]), c[0] / 6, c[5]) + sTile("c1", "Color", D.colors[c[1]], c[1] / 5, c[5]) + sTile("c2", "Inversion", c[2] || "Root", c[2] / 3, c[5]) + sTile("c3", "Bars", c[3], Math.log2(c[3]) / 7, c[5]) + sTile("c4", "Raised 3rd", c[4] ? "Yes" : "No", c[4], c[5]);
   $("#link").textContent = S.linked ? "Linked" : "Unlinked"; $("#link").style.background = S.linked ? "var(--accent)" : "";
   // Pattern
@@ -397,6 +407,12 @@ function render() {
   $("#snap").textContent = S.snap ? "Keys snap" : "Keys free"; $("#snap").style.background = S.snap ? "var(--accent)" : "";
   markMidi();
 }
+// Home and the progressions it moves to: pick one to see and edit it below.
+function renderMoves() {
+  const m = S.moves, n = m.to.length, step = (id, name, bars, tip) => `<div class="steps" data-tip="${tip}"><button data-bars="${id}" data-dir="-1" aria-label="${name}: fewer bars">\u2212</button><span>${name} ${bars}</span><button data-bars="${id}" data-dir="1" aria-label="${name}: more bars">+</button></div>`;
+  $("#moves").innerHTML = `<div class="tabs">${["Home", ...m.to.map((_, i) => i + 2)].map((t, i) => n ? `<button data-prog="${i}" aria-pressed="${i === chordTab}" aria-label="${i ? "Progression " + t : "Home progression"}" data-tip="${i ? "Where the chords go on turn " + i + ". Click to edit it" : "The progression everything returns to"}">${t}</button>` : "").join("")}${n < 3 ? `<button data-act="move add" class="${n ? "" : "wide"}" data-tip="Adds a progression in the same key. The chords go there after a set number of bars, then come home.">${n ? "+" : "+ Move to other chords"}</button>` : ""}</div>` +
+    (n ? step("stay", "Home", m.stay, "Bars at home before the chords move") + step("away", "Away", m.away, "Bars away before they come home") + `<button class="quiet" data-act="move on ${m.on ? 0 : 1}" aria-pressed="${!!m.on}" data-tip="${m.on ? "The chords move between these progressions" : "The chords stay at home"}">${m.on ? "On" : "Off"}</button>` : "");
+}
 // Where Randomize could put this control with the dials as they are.
 function zone(i, d) {
   if (d.flags & NEVER || S.lock[i] || S.held[i]) return [S.v[i], S.v[i]];
@@ -405,7 +421,7 @@ function zone(i, d) {
   return [clamp(S.homeV[i] - far, d.slo, d.shi), clamp(S.homeV[i] + far, d.slo, d.shi)];
 }
 function heldIn(id) {
-  if (id === "harm") return { count: S.chords.filter(c => c[5]).length, release: ["releasechords"] };
+  if (id === "harm") return { count: [S.chords, ...S.moves.to].flat().filter(c => c[5]).length, release: ["releasechords"] };
   if (id === "l0") { const n = S.pat[part].reduce((a, L) => a + L.held + L.s.filter(s => s[7]).length, 0), feel = [P("human"), G("swing")].filter(i => S.held[i]); return { count: n + feel.length, release: [...(n ? ["releasesteps " + part] : []), ...feel.map(i => "release " + i)] }; }
   const want = { space: b => b === 7, l1: b => b === 0 || b === 6, l2: b => b >= 1 && b <= 4, l3: b => b === 5 }[id], list = [];
   D.params.forEach((d, i) => { if (S.held[i] && want(d.block) && (id === "space" || Math.floor(i / D.perPart) === part)) list.push("release " + i); });
@@ -417,8 +433,9 @@ function frame() {
   if (!S || !D || document.hidden) return;
   document.querySelectorAll("#parts canvas").forEach(drawPart);
   drawGrid(); drawWave(); drawFx(); drawLfo(); drawScope();
-  const [ci, pr] = chordNow();
-  document.querySelectorAll("#prog button").forEach((b, i) => b.style.setProperty("--p", M && M.run && i === ci ? pr * 100 + "%" : "0"));
+  const [ci, pr, ct] = chordNow();
+  document.querySelectorAll("[data-prog]").forEach((b, i) => b.classList.toggle("now", !!(M && M.run && S.moves.on && i === ct)));
+  document.querySelectorAll("#prog button").forEach((b, i) => b.style.setProperty("--p", M && M.run && i === ci && ct === chordTab ? pr * 100 + "%" : "0"));
   if (M) {
     const b = Math.max(0, Math.floor(M.beat)); $("#pos").textContent = `${Math.floor(b / 4) + 1}.${b % 4 + 1}`;
     $("#bpm").innerHTML = `${M.bpm.toFixed(M.bpm % 1 ? 1 : 0)}<small>BPM</small>`;
@@ -429,7 +446,7 @@ function frame() {
 // ---- hands ------------------------------------------------------------------------
 const editStep = (l, i, f) => { const s = [...S.pat[part][l].s[i]]; f(s); S.pat[part][l].s[i] = s; send(`step ${part} ${l} ${i} ${s.slice(0, 7).join(" ")}`); };
 const setStep = (key, x) => editStep(sel.lane, sel.step, s => { const k = +key; s[k] = k === 1 ? clamp(Math.round(x), 1, 127) : k === 2 ? clamp(Math.round(x), 0, 100) : k === 3 ? clamp(Math.round(x), -45, 45) : k === 5 ? clamp(Math.round(x), -12, 12) : clamp(Math.round(x), 1, 64); });
-const setChord = (q, x) => { const c = [...S.chords[chordSel]]; c[q] = clamp(Math.round(x), q === 3 ? 1 : 0, [6, 5, 3, 128, 1][q]); send(`chord ${chordSel} ${c.slice(0, 5).join(" ")}`); };
+const setChord = (q, x) => { const c = [...chordsOf(chordTab)[chordSel]]; c[q] = clamp(Math.round(x), q === 3 ? 1 : 0, [6, 5, 3, 128, 1][q]); send(`${inTab()}chord ${chordSel} ${c.slice(0, 5).join(" ")}`); };
 const setDial = (id, x) => { x = clamp(x, 0, 1).toFixed(3); send(id === "harm" ? `varyharm ${x}` : id === "space" ? `varyspace ${x}` : id === "limit" ? `limit ${x}` : id === "blend" ? `prof ${S.profA} ${S.profB} ${x}` : `vary ${part} ${id[1]} ${x}`); };
 // In Live this is the Set's own tempo, so it only changes when someone asks for exactly that.
 const setTempo = x => { x = +clamp(x, 30, 240).toFixed(2); if (Bridge.live && M?.lead === 0) { drag = null; Bridge.needsTempo?.(); } else send(`tempo ${x}`); };
@@ -459,7 +476,7 @@ addEventListener("pointerdown", e => {
   if (t.id === "grid") drag = gridDrag(e, t);
   else if (t.id === "bpm") { const v = M.bpm; drag = ev => { const x = v + along(ev) * 60; setTempo(ev.shiftKey ? Math.round(x * 10) / 10 : Math.round(x)); }; }
   else if (t.dataset.dial || t.dataset.dial2) { const c = t.querySelector(".code"), id = t.dataset.dial || t.dataset.dial2, go = ev => { const r = document.querySelector(`[data-dial="${id}"] .code, [data-dial2="${id}"] .code`).getBoundingClientRect(); setDial(id, (ev.clientX - r.left) / r.width); }; if (c.contains(e.target) || c === e.target) go(e); drag = go; }
-  else if (t.dataset.s) { const key = t.dataset.s, c = key[0] === "c", v = c ? S.chords[chordSel][+key[1]] : S.pat[part][sel.lane].s[sel.step][+key]; let last = v; drag = ev => { const a = along(ev), n = c ? (key === "c3" ? 2 ** Math.round(Math.log2(v) + a * 7) : Math.round(v + a * [6, 5, 3, 0, 1.6][+key[1]])) : Math.round(v + a * range[key]); if (n !== last) { last = n; c ? setChord(+key[1], n) : setStep(key, n); } }; }
+  else if (t.dataset.s) { const key = t.dataset.s, c = key[0] === "c", v = c ? chordsOf(chordTab)[chordSel][+key[1]] : S.pat[part][sel.lane].s[sel.step][+key]; let last = v; drag = ev => { const a = along(ev), n = c ? (key === "c3" ? 2 ** Math.round(Math.log2(v) + a * 7) : Math.round(v + a * [6, 5, 3, 0, 1.6][+key[1]])) : Math.round(v + a * range[key]); if (n !== last) { last = n; c ? setChord(+key[1], n) : setStep(key, n); } }; }
   else if (!t.classList.contains("choice")) { const i = +t.dataset.p, v = S.v[i]; drag = ev => { S.v[i] = clamp(v + along(ev), 0, 1); send(`p ${i} ${S.v[i].toFixed(5)}`); }; }
   if (drag) { e.preventDefault(); t.focus({ preventScroll: true }); try { document.body.setPointerCapture(e.pointerId); } catch {} }
 }, true);
@@ -496,7 +513,8 @@ addEventListener("click", e => {
     e.stopPropagation(); const a = d.act;
     if (d.flash) flash(d.flash);
     if (a.startsWith("mute")) { const k = +a.split(" ")[1]; send(`p ${P("mute", k)} ${choiceOf(P("mute", k)) ? .25 : .75}`); }
-    else if (a === "addchord") send(`chords ${S.chords.length + 1}`); else if (a === "cutchord") send(`chords ${Math.max(1, S.chords.length - 1)}`);
+    else if (a === "addchord") send(`${inTab()}chords ${chordsOf(chordTab).length + 1}`); else if (a === "cutchord") { const n = chordsOf(chordTab).length; if (n === 1 && chordTab) { send(`move drop ${chordTab - 1}`); chordTab--; } else send(`${inTab()}chords ${Math.max(1, n - 1)}`); }
+    else if (a === "randharm" && chordTab) send(`move rand ${chordTab - 1}`); else if (a === "move add") { adding = S.moves.to.length + 1; send(a); }
     else { if (a.startsWith("randpart")) { if (+a.split(" ")[1] === part) ["l0", "l1", "l2", "l3"].forEach(flash); } send(a); }
   } else if (b.id === "randall") { ["l0", "l1", "l2", "l3"].forEach(flash); send("randall"); }
   else if (d.hear) { heard = d.hear; if (part === PERC) { sel.lane = +d.hear.split(" ")[1]; render(); renderHears(); } send("hear " + heard); if (repeating) repeat(true); }
@@ -507,6 +525,8 @@ addEventListener("click", e => {
   else if (d.len) send(`len ${part} ${sel.lane} ${clamp(S.pat[part][sel.lane].len + +d.len, 1, 64)}`);
   else if (d.key) send(`key ${d.key}`);
   else if (d.chord) { chordSel = +d.chord; render(); }
+  else if (d.prog) { chordTab = +d.prog; chordSel = 0; render(); }
+  else if (d.bars) { const now = S.moves[d.bars], up = d.dir === "1"; send(`move ${d.bars} ${(up ? BARS.find(b => b > now) : BARS.findLast(b => b < now)) || now}`); }
   else if (d.drop) { e.stopPropagation(); send(`drop ${d.drop}`); }
   else if (d.recall) { ["l0", "l1", "l2", "l3"].forEach(flash); send(`recall ${d.recall}`); }
   else if (d.backto) for (let i = 0; i < +d.backto; i++) send("back");
@@ -533,7 +553,7 @@ addEventListener("keydown", e => {
   if (!dir || !t.matches?.(".tile, .dial, #bpm")) return;
   e.preventDefault(); const key = t.dataset.s, step = e.shiftKey ? .1 : .02;
   if (t.id === "bpm") setTempo(M.bpm + dir);
-  else if (key) { key[0] === "c" ? setChord(+key[1], key === "c3" ? S.chords[chordSel][3] * 2 ** dir : S.chords[chordSel][+key[1]] + dir) : setStep(key, S.pat[part][sel.lane].s[sel.step][+key] + dir * (e.shiftKey ? 10 : 1)); document.querySelector(`[data-s="${key}"]`)?.focus(); }
+  else if (key) { key[0] === "c" ? setChord(+key[1], key === "c3" ? chordsOf(chordTab)[chordSel][3] * 2 ** dir : chordsOf(chordTab)[chordSel][+key[1]] + dir) : setStep(key, S.pat[part][sel.lane].s[sel.step][+key] + dir * (e.shiftKey ? 10 : 1)); document.querySelector(`[data-s="${key}"]`)?.focus(); }
   else if (t.dataset.dial || t.dataset.dial2) { const id = t.dataset.dial || t.dataset.dial2; setDial(id, (+t.getAttribute("aria-valuenow") + dir * (e.shiftKey ? 10 : 1)) / 100); document.querySelector(`[data-dial="${id}"], [data-dial2="${id}"]`)?.focus(); }
   else if (t.dataset.p) { const i = +t.dataset.p, n = nChoices(def(i)); send(`p ${i} ${n ? (clamp(choiceOf(i) + dir, 0, n - 1) + .5) / n : clamp(S.v[i] + dir * step, 0, 1).toFixed(5)}`); }
 });
@@ -580,7 +600,7 @@ function openMenu(at, kind, i) {
   m.onclick = e => { const o = e.target.closest("[data-pick]"); if (o && !o.disabled) { send(pick(+o.dataset.pick)); if (kind === "profA" && !Bridge.live && +o.dataset.pick < items.length - 1) { const p = D.profiles[+o.dataset.pick] || { lo: S.song.bpm, hi: S.song.bpm }; send(`tempo ${Math.round((p.lo + p.hi) / 2)}`); } closeMenu(); } };
   const on = m.querySelector("[aria-selected=true]"); on?.focus({ preventScroll: true }); if (on) m.scrollTop = on.offsetTop - m.clientHeight / 2;
 }
-// The styles, sorted by family. The six artists of the first editions only show up as a name when an older setup uses one.
+// The styles, sorted by family. 
 function openStyles(at, kind) {
   const m = $("#menu"), first = D.profiles.findIndex(p => p.family), song = first - 1, families = [...new Set(D.profiles.slice(first).map(p => p.family))], now = S[kind]; menuFrom = at;
   const item = (q, name, tempo, about) => `<button role="option" data-pick="${q}" aria-selected="${q === now}"><b>${esc(name)}</b><i>${tempo}</i><span>${esc(about)}</span></button>`;
@@ -607,7 +627,7 @@ addEventListener("pointerover", e => {
 
 // The plugin window and wide browser windows scale the whole face; narrow ones stack it.
 let scale = 1;
-const TALL = 962;
+const TALL = 982;
 function fit() {
   const wide = Bridge.plugin || innerWidth >= 1000, a = $("#app");
   scale = wide ? (Bridge.plugin ? Math.min(innerWidth / 1200, innerHeight / TALL) : Math.min(innerWidth / 1200, Math.max(innerHeight / TALL, innerWidth / 1200 * .8))) : 1;

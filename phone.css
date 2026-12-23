@@ -55,7 +55,7 @@
 .phone #song > .go { height: 44px; flex: none; font-size: 15px; }
 
 .phone #harmony .key { flex-wrap: wrap; } .phone #keys { flex: 1 0 100%; height: 44px; } .phone #keys button { font-size: 12px; }
-.phone #prog { min-height: 96px; overflow-x: auto; } .phone #prog button { min-width: 62px; }
+.phone #prog { min-height: 84px; overflow-x: auto; } .phone #prog button { min-width: 62px; }
 .phone #chordEdit { --n: 3 !important; } .phone #harmony > .bar:last-child { flex-wrap: nowrap; }
 
 .phone #pages { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 34px; }
@@ -92,7 +92,7 @@
 
 /* Timeline and mixer. */
 .phone body[data-tab=timeline] #app #timeline, .phone body[data-tab=mixer] #app #mixer { display: flex; min-height: 100%; }
-.phone body:is([data-tab=timeline], [data-tab=mixer], [data-tab=dub], [data-tab=setups]) #partbar { display: none; }
+.phone body:is([data-tab=timeline], [data-tab=mixer], [data-tab=dub], [data-tab=harmony], [data-tab=setups]) #partbar { display: none; }
 .phone #timeline .bar { flex-wrap: wrap; } .phone #timeline .bar h2 { display: none; } .phone #timeline .bar .quiet { padding: 0 8px; } .phone #timeline .bar .go { flex: 1; } .phone #timeline #timeLoop { min-width: 86px; } .phone #timeline #timeOn { order: -1; min-width: 46px; }
 .phone #timeline .steps { order: 1; flex: 1 0 calc(50% - 4px); justify-content: space-between; } .phone #timeline .quiet[aria-pressed=true] { color: var(--ink); } .phone #timeLong { order: 2; width: 100%; margin: 0; font-size: 12px; }
 .phone #timeMap { touch-action: none; }
