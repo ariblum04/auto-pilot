@@ -39,14 +39,15 @@ svg { display: block; fill: none; stroke: currentColor; }
 .quiet { height: 24px; padding: 0 9px; border: 1px solid var(--faint); border-radius: 4px; white-space: nowrap; }
 .quiet:hover { border-color: var(--ink); }
 .quiet[aria-disabled=true] { opacity: .4; cursor: default; border-color: var(--faint); }
-.transport { display: flex; align-items: center; gap: 12px; }
+.undo { display: flex; gap: 4px; } .undo .quiet { width: 27px; height: 30px; padding: 0; border-radius: 5px; display: grid; place-items: center; } .undo svg { width: 16px; height: 16px; stroke-width: 1.6; }
+.transport { display: flex; align-items: center; gap: 8px; }
 .transport .play { width: 32px; height: 30px; border: 1px solid var(--faint); border-radius: 5px; display: grid; place-items: center; }
 .transport .play[aria-pressed=true] { background: var(--ink); color: var(--bg); }
 .transport .play svg { width: 12px; fill: currentColor; stroke: none; }
 .num { font-size: 19px; font-weight: 500; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .num small, .unit { font-size: 11px; font-weight: 400; color: var(--dim); letter-spacing: 0; margin-left: 3px; }
-#bpm { cursor: ns-resize; min-width: 86px; }
-#pos { min-width: 62px; }
+#bpm { cursor: ns-resize; min-width: 78px; }
+#pos { min-width: 50px; }
 
 #parts { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
 #parts > div { position: relative; padding: 7px 9px 6px; display: grid; grid-template-rows: 20px 1fr; gap: 5px; cursor: pointer; overflow: hidden; }
@@ -222,3 +223,6 @@ html #sound.tape .rec + .tiles .tile:first-child .v.v { font-size: 11.6px; lette
 #song .ask .or { font-style: normal; color: var(--dim); }
 .phone #moves { flex-wrap: wrap; height: auto; } .phone #moves .tabs { flex: 1 0 100%; } .phone #moves .tabs button { flex: 1; } .phone #moves :is(.tabs button, .quiet, .steps) { height: 40px; font-size: 14px; } .phone #moves .steps { flex: 1; justify-content: space-between; } .phone #moves .steps button { width: 40px; height: 38px; }
 .phone #moves .quiet { color: var(--ink) !important; }
+#song.editing { background: var(--accent); } #song.editing .ask { border-style: solid; } #song.editing .ask span { color: var(--ink); } #song.editing .quiet { border-color: var(--ink); } #song.editing .go[aria-disabled=true] { opacity: .4; }
+#shelf .bar .seg { height: 26px; } #shelf .seg button { min-width: 62px; }
+.phone #history { height: auto; } .phone #history .bar { flex-wrap: wrap; height: auto; } .phone #history .bar h2 { flex: 1 0 60%; } .phone #history .bar .quiet { order: 1; flex: 1 0 auto; }

@@ -79,15 +79,23 @@ const Phone = { note() {}, playing: false, midi: null, setup: null };
   };
   const get = id => run("readonly", s => s.get(id)), put = async x => { await run("readwrite", s => s.put(x)); Phone.setups.changed?.(); return x.id; };
   // The name goes near the start of the file, where the plugin looks for it.
-  const named = (text, name) => { const { app, name: old, ...rest } = JSON.parse(text); return JSON.stringify({ app, name, ...rest }); };
+  const named = (text, name, at) => { const { app, name: _, saved: __, ...rest } = JSON.parse(text); return JSON.stringify({ app, name, saved: at, ...rest }); };
   // What the list shows: the key, the tempo and a small picture of the pattern.
   const looks = () => ({
     key: `${KEYS[S.key]} ${D.modes[S.mode].name}`, bpm: Math.round(M.bpm),
     g: S.pat.map(lanes => { let bits = 0; for (let i = 0; i < 16; i++) if (lanes.some(L => L.s[i % L.len][0])) bits |= 1 << i; return bits; }),
   });
   const fresh = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-  const store = async (id, name) => put({ id, name, at: Date.now(), text: named(await Phone.exportSetup(), name), ...looks() });
-  const load = async (text, name) => { await takeSetup(new File([text], `${name}.autopilot`)); if (songNote) throw new Error(songNote); };
+  const store = async (id, name) => {
+    const at = Date.now();
+    return put({ id, name, at, text: named(await Phone.exportSetup(), name, at), ...looks() });
+  };
+  // The engine takes the tempo from the file itself, to the last digit, so an edit starts out unchanged.
+  const load = text => {
+    let j = null; try { j = JSON.parse(text); } catch {}
+    if (!j?.state?.params) throw new Error("That isn't an auto-pilot setup, or it's damaged. Nothing changed.");
+    songNote = ""; songSound = null; Bridge.send("open " + text);
+  };
 
   Phone.setups = {
     changed: null,
@@ -96,18 +104,19 @@ const Phone = { note() {}, playing: false, midi: null, setup: null };
     list: async () => (await run("readonly", s => s.getAll())).sort((a, b) => b.at - a.at).map(({ text, ...x }) => x),
     save: name => store(fresh(), name),
     replace: async id => store(id, (await get(id)).name),
-    open: async id => { const x = await get(id); await load(x.text, x.name); },
-    rename: async (id, name) => { const x = await get(id); return put({ ...x, name, text: named(x.text, name) }); },
+    open: async id => { load((await get(id)).text); },
+    rename: async (id, name) => { const x = await get(id); return put({ ...x, name, text: named(x.text, name, x.at) }); },
     remove: async id => { await run("readwrite", s => s.delete(id)); Phone.setups.changed?.(); },
-    file: async id => { const { name, text } = await get(id); return { name, text }; },
+    file: async id => { const { name, text, at } = await get(id); return { name, text: named(text, name, at) }; },
     // Opens a file from the plugin and adds it to the list. `free` turns its name into one that isn't taken.
     add: async (f, free) => {
       if (f.size > 8e6) throw new Error("That file is too big to be a setup. Nothing changed.");
       const text = await f.text(); let j = null; try { j = JSON.parse(text); } catch {}
       const { tidy } = Phone.setups, name = free(tidy(typeof j?.name === "string" ? j.name : "") || tidy(f.name.replace(/\.[a-z0-9]+$/i, "")) || "Setup");
-      await load(text, name);
+      load(text);
       await new Promise(ok => setTimeout(ok, 300));      // until the opened setup is on show
-      return put({ id: fresh(), name, at: Date.now(), text: named(text, name), ...looks() });
+      const at = j.saved > 0 ? j.saved : Date.now();
+      return put({ id: fresh(), name, at, text: named(text, name, at), ...looks() });
     },
   };
 }

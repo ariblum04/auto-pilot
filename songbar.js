@@ -13,12 +13,15 @@ function renderSong() {
   if (s && s.data !== songKey) { songKey = s.data; songUnits = Song.unpack(s); }
   if (!s) { songKey = ""; songUnits = null; }
   const live = M ? M.bpm : 0, off = s && live && Math.abs(live / s.bpm - 1) > .01;
-  const made = JSON.stringify([!s && songStyle(), s && [s.data.length, s.name, s.a, s.b, s.bpm, s.energy, s.key], songBusy, songNote, off && Math.round(live), !!songSound]);
+  const ed = !window.Phone && S.editing;      // the phone has a place of its own for this
+  const made = JSON.stringify([ed, !s && songStyle(), s && [s.data.length, s.name, s.a, s.b, s.bpm, s.energy, s.key], songBusy, songNote, off && Math.round(live), !!songSound]);
   if (made === songMade) return;
   songMade = made;
   const file = '<input type="file" id="songFile" accept="audio/*,.mp3,.wav,.aif,.aiff,.m4a,.flac,.autopilot,.json" hidden>';
-  if (songBusy) songBox.innerHTML = `<div class="ask"><b>Listening to ${esc(songBusy.name)}</b><div class="dial"><div class="code" style="width:420px"><i style="--x:${songBusy.done}%"></i></div><b>${songBusy.done}</b></div></div>`;
-  else if (!s) songBox.innerHTML = `<div class="ask"><b>Drop a song here to randomize from it</b><button class="go" id="songPick">Choose a file</button><span>${esc(songNote || "Its pace, key, energy and texture become the base.")}</span><i class="or">or</i><button class="quiet" data-act="stylebase" data-tip="Builds a new track in the chosen style, or the blend of two. Locks stay, and Back undoes it.">Start from ${esc(songStyle())}</button></div>${file}`;
+  songBox.classList.toggle("editing", !!ed);
+  if (ed) songBox.innerHTML = `<div class="ask"><span>Editing</span><b>${esc(ed.name)}</b><span>${ed.changed ? "Changed. The saved copy stays as it was until you save." : "Same as the saved copy."}</span><button class="go" data-edit="replace" aria-disabled="${!ed.changed}" data-tip="Replace the saved copy with what you hear now">Save over it</button><button class="quiet" data-edit="edit" aria-disabled="${!ed.changed}" data-tip="Drop the changes and load the saved copy again. Undo brings them back.">Go back to last save</button><button class="quiet" data-edit="done" data-tip="Stop editing. What you hear stays, and the saved copy isn't touched.">Done</button></div>`;
+  else if (songBusy) songBox.innerHTML = `<div class="ask"><b>Listening to ${esc(songBusy.name)}</b><div class="dial"><div class="code" style="width:420px"><i style="--x:${songBusy.done}%"></i></div><b>${songBusy.done}</b></div></div>`;
+  else if (!s) songBox.innerHTML = `<div class="ask"><b>Drop a song here to randomize from it</b><button class="go" id="songPick">Choose a file</button><span>${esc(songNote || "Its pace, key, energy and texture become the base.")}</span><i class="or">or</i><button class="quiet" data-act="stylebase" data-tip="Builds a new track in the chosen style, or the blend of two. Locks stay, and Undo takes it back.">Start from ${esc(songStyle())}</button></div>${file}`;
   else {
     const mode = s.modes.indexOf(Math.max(...s.modes)), all = s.a === 0 && s.b >= songUnits.units.length, sec = q => songTime(q / songUnits.units.length * s.secs);
     songBox.innerHTML = `<div class="who"><b data-tip="${esc(s.name)}">${esc(s.name)}</b><span>${esc(songNote) || (all ? "Whole song" : `${sec(s.a)} to ${sec(s.b)}`)}</span>
@@ -27,7 +30,7 @@ function renderSong() {
       <div class="facts"><div><div class="num">${+s.bpm.toFixed(1)}<small>BPM</small></div>${songSound ? '<span class="half"><button class="quiet" data-times=".5" data-tip="Half this tempo">\u00f72</button><button class="quiet" data-times="2" data-tip="Double this tempo">\u00d72</button></span>' : ""}</div>
       <div><div class="num">${KEYS[s.key]} <small>${esc(D.modes[mode].name)}</small></div>${off ? `<button class="quiet" data-tempo="${s.bpm}" data-tip="${Bridge.live ? "Live is" : "Playing"} at ${Math.round(live)} BPM. This changes it to the song's tempo.">Set ${Math.round(s.bpm)} BPM</button>` : s.sure < .1 ? '<small class="hint">Key unclear</small>' : ""}</div></div>
       <div class="meters">${songRow("Energy", s.energy, "How loud, busy and driving it is")}${songRow("Density", s.busy, "How many hits land in each bar")}${songRow("Bright", s.bright, "Dark to bright: filters and tone follow this")}${songRow("Grit", s.hiss, "Clean to noisy: noise, drive and folding follow this")}${songRow("Space", s.sustain, "How full the gaps are: reverb, delay and tails follow this")}${songRow("Width", s.width, "Mono to wide")}</div>
-      <button class="go" data-act="songbase" data-tip="Make another fresh start from this song. Back undoes it.">Rebuild</button>${file}`;
+      <button class="go" data-act="songbase" data-tip="Make another fresh start from this song. Undo takes it back.">Rebuild</button>${file}`;
   }
   drawSong();
 }
@@ -107,3 +110,8 @@ if (songBox) {
   });
   songBox.addEventListener("dblclick", e => { if (e.target.id === "songMap" && !(S.song.a === 0 && S.song.b >= songUnits.units.length)) useSong(S.song.name, songUnits); });
 }
+songBox?.addEventListener("click", e => {
+  const b = e.target.closest("[data-edit]"); if (!b || !S.editing || S.learnOn) return;
+  e.stopPropagation(); if (b.getAttribute("aria-disabled") === "true") return;
+  send(b.dataset.edit === "done" ? "edit -" : `setups ${b.dataset.edit} ${S.editing.id}`);
+});

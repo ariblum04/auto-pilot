@@ -9,8 +9,8 @@ const steps = (id, label, tip) => `<div class="steps" id="${id}" data-tip="${tip
 function buildArrange() {
   if (timeBox) timeBox.innerHTML = `<div class="bar"><h2>Timeline</h2><span class="unit" id="timeLong"></span>
     ${steps("timeBars", "bars per block", "How many bars one block lasts")}${steps("timeLen", "blocks", "How long the whole timeline is")}
-    <button class="quiet" id="timeLoop" data-tip="Start over at the end, or play once and stop"></button><button class="quiet" id="timeAll" data-tip="Switch every block on again. Back undoes it.">Fill</button>
-    <button class="quiet" id="timeOn" data-tip="When off, all parts play all the time"></button><button class="go" data-act="time random" data-tip="Make a new form: parts enter, build, break and leave. Back undoes it.">Randomize</button></div>
+    <button class="quiet" id="timeLoop" data-tip="Start over at the end, or play once and stop"></button><button class="quiet" id="timeAll" data-tip="Switch every block on again. Undo takes it back.">Fill</button>
+    <button class="quiet" id="timeOn" data-tip="When off, all parts play all the time"></button><button class="go" data-act="time random" data-tip="Make a new form: parts enter, build, break and leave. Undo takes it back.">Randomize</button></div>
     <div class="pic"><canvas id="timeMap" tabindex="0" role="img" aria-label="Timeline. Drag across a part's row to switch it on or off."></canvas></div>`;
   if (mixBox) mixBox.innerHTML = `<div class="bar"><h2>Mixer</h2>${Bridge.live ? `<button class="quiet" id="toTracks" data-tip="Makes an audio track in Live for each instrument and one for the shared effects, ready to record">Record to tracks</button>` : ""}</div><div class="strips">${PARTS.map((n, k) => `<div class="strip" data-strip="${k}">
       <div class="head"><button class="name" data-part="${k}">${n}</button>${ic("play", `hear ${k}`, 0, "Hear " + n + " by itself")}${ic("M", `mute ${k}`, 0, "Mute " + n)}${ic("S", `solopart ${k}`, 0, "Solo " + n)}</div>

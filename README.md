@@ -21,7 +21,7 @@ It needs iOS 16.4 or newer.
 - **Solo** plays only the parts you pick, and **Mute** silences one. Both sit above the sections.
 - **Locks** keep a control, section or part as it is. Anything you edit by hand is held too.
 - **Touch and hold** a control to release or reset it.
-- **Arrows** beside Play go back and forward through results. **Keep** saves one.
+- **Arrows** beside Play undo and redo every change. **Keep**, on the Main tab, saves a result to return to, and **Release all** lets Randomize change everything you edited by hand again.
 - **Timeline** sets which parts play when. Drag across a row to switch blocks on or off, or randomize the whole form.
 - **Mixer** puts every volume and duck side by side. Tap a part's name for its pan, low cut, width and recovery.
 - **Styles**, on the Main tab, are 22 genres that Randomize leans on. Pick two and blend between them. **Start from**, on the Song tab, builds a new track in the chosen one.
@@ -29,7 +29,7 @@ It needs iOS 16.4 or newer.
 - **Dub** is an effect of its own: a dark echo and reverb that rises on every kick, with a send for each part and a dry/wet.
 - **Hear**, on the Sound tab, plays one sound on its own. **Repeat** keeps it going while you change it.
 - **Recordings**: under Atmosphere, on the Sound tab, set Type to Recording for 55 nature, industrial and human recordings.
-- **Setups** keeps everything, sounds, effects and timeline included, under a name you choose. **Share to Ableton** sends a saved setup to the auto-pilot plugin as a file, and **Open a file from Ableton** brings one back.
+- **Setups** keeps everything, sounds, effects and timeline included, under a name you choose. **Share to Ableton** sends a saved setup to the auto-pilot plugin as a file, and **Open a file from Ableton** brings one back. **Edit** opens one to work on, and its saved copy stays as it was until you save over it.
 - **Send MIDI** shares the pattern as a MIDI file, for example to Ableton Live.
 
 ## What's here

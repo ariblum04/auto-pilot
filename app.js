@@ -9,6 +9,7 @@ const NEVER = 2, INK = "#D3DAD9", BG = "#37353E", ACCENT = "#715A5A", ink = a =>
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ICON = {
   lock: '<svg viewBox="0 0 12 12"><rect x="2" y="5.2" width="8" height="5.6" rx="1"/><path d="M4 5V3.4a2 2 0 0 1 4 0V5"/></svg>',
+  undo: '<svg viewBox="0 0 20 18"><path d="M8 3 3.5 7.5 8 12M4 7.5h8a4.5 4.5 0 0 1 0 9H9"/></svg>', redo: '<svg viewBox="0 0 20 18"><path d="M12 3l4.5 4.5L12 12M16 7.5H8a4.5 4.5 0 0 0 0 9h3"/></svg>',
   dice: '<svg viewBox="0 0 12 12"><rect x="1" y="1" width="10" height="10" rx="2"/><path d="M4 4h.01M8 8h.01M8 4h.01M4 8h.01" stroke-width="2" stroke-linecap="round"/></svg>',
   play: '<svg viewBox="0 0 12 12"><path d="M2.5 1 11 6l-8.5 5z"/></svg>', stop: '<svg viewBox="0 0 12 12"><path d="M2 2h8v8H2z"/></svg>',
 };
@@ -58,6 +59,7 @@ function buildStatic() {
   $("#randall").insertAdjacentHTML("beforebegin", '<div class="dial limit" data-dial="limit" tabindex="0" role="slider" aria-label="Randomize limit" aria-valuemin="0" aria-valuemax="100" data-tip="The most any Randomize may change, measured from home. Low is subtle, 100 is complete control."><span>Limit</span><div class="code"><i></i></div><b></b></div>');
   $("#view").innerHTML = '<button data-solo="0" data-tip="Play and randomize all six parts">Six</button><button data-solo="1" data-tip="Use this copy for the selected part only">One</button>';
   $("#transport").innerHTML = `<button class="play" data-play data-t="do:play" aria-label="Play">${ICON.play}</button><div class="num" id="pos">1.1</div><div class="num" id="bpm" tabindex="0" role="slider" aria-label="Tempo"></div>`;
+  $("#transport").insertAdjacentHTML("beforebegin", `<div class="undo"><button class="quiet" id="back" data-t="do:back" aria-label="Undo" data-tip="Undo the last change. Cmd-Z does it too.">${ICON.undo}</button><button class="quiet" id="fwd" data-t="do:forward" aria-label="Redo" data-tip="Redo. Shift-Cmd-Z does it too.">${ICON.redo}</button></div>`);
   $("#parts").innerHTML = PARTS.map((n, k) => `<div data-part="${k}"><div class="head"><button class="name" data-part="${k}">${n}</button>
     ${ic("M", `mute ${k}`, 0, "Mute " + n)}${ic("S", `solopart ${k}`, 0, "Solo " + n)}${ic("lock", `lock part ${k}`, 0, "Lock all of " + n)}${ic("dice", `randpart ${k}`, 0, "Randomize " + n)}</div><canvas></canvas></div>`).join("");
   $("#harmony").innerHTML = header("Harmony", "harm", "randharm", "lock harm 2") +
@@ -73,7 +75,7 @@ function buildStatic() {
   $("#dub").innerHTML = `<div class="who"><div class="bar"><h2 data-tip="One dark, wide echo and reverb far behind the music, rising on every kick. Measured from Bamboo Pillars.">Distant dub</h2>${ic("lock", "lock dub 0", 0, "Lock distant dub")}</div>
       <div class="bar"><button class="quiet" id="dubSends" data-act="dubsends"></button><button class="go" data-act="randdub" data-tip="Changes the effect's sound, as far as the master's dial allows. Sends and dry/wet stay.">Randomize</button></div></div>
     ${row("All of it", [[G("dubmix"), "Dry/wet"]])}${row("How much of each part goes in", PARTS.map((n, k) => [P("dub", k), n === "Percussion" ? "Perc" : n === "Atmosphere" ? "Atmos" : n]))}${row("Sound", [["dubtone", "Dark"], ["dubtime", "Echo"], ["dubfeed", "Repeat"], ["dublen", "Length"], ["dubswell", "Swell"], ["dubwidth", "Width"]].map(([g, n]) => [G(g), n]))}`;
-  $("#history").innerHTML = `<div class="bar"><h2>History</h2><button class="quiet" id="holdMode" data-tip="When on, anything you change by hand is held through Randomize"></button><button class="quiet" id="back" data-t="do:back">Back</button><button class="quiet" id="fwd" data-t="do:forward">Forward</button><button class="go" data-act="keep">Keep</button></div><div class="row"></div>`;
+  $("#history").innerHTML = `<div class="bar"><h2>History</h2><button class="quiet" id="releaseAll" data-act="releaseall" data-tip="Lets Randomize change everything you edited by hand again, in every part and on every page. Nothing changes until you randomize. Closed padlocks stay closed."></button><button class="quiet" id="holdMode" data-tip="When on, anything you change by hand is held through Randomize"></button><button class="go" data-act="keep">Keep</button></div><div class="row"></div>`;
   $("#output").innerHTML = `<div class="bar"><h2>Output</h2><span class="num" id="peak"></span></div><div class="pic"><canvas id="scope"></canvas></div>`;
 }
 
@@ -398,10 +400,12 @@ function render() {
     sTile("3", "Timing", (s[3] > 0 ? "+" : "") + s[3] + '<span class="unit">%</span>', (s[3] + 45) / 90, s[7]) + (mel ? sTile("6", "Length", s[6], Math.min(1, s[6] / 16), s[7]) + sTile("5", "Shift", (s[5] > 0 ? "+" : "") + s[5] + '<span class="unit">st</span>', (s[5] + 12) / 24, s[7]) : "");
   // History
   $("#holdMode").textContent = S.autoHold ? "Hold edits on" : "Hold edits off"; $("#holdMode").style.background = S.autoHold ? "var(--accent)" : "";
+  const held = S.held.filter(Boolean).length + [S.chords, ...S.moves.to].flat().filter(c => c[5]).length + S.pat.flat().reduce((a, L) => a + (L.held ? 1 : 0) + L.s.filter(s => s[7]).length, 0);
+  $("#releaseAll").textContent = held ? `Release all ${held} held` : "None held"; $("#releaseAll").setAttribute("aria-disabled", !held);
   $("#back").setAttribute("aria-disabled", !S.undo); $("#fwd").setAttribute("aria-disabled", !S.redo);
   const row = $("#history .row");
   row.innerHTML = `<button class="shot home" data-act="gohome" aria-label="Go back to home" data-tip="Home: every Randomize is measured from here. Click to return to it."><canvas></canvas></button><button class="quiet" data-act="sethome" data-tip="Make what you hear now the new home. Keep does this too.">Set home</button><div class="gap"></div>` +
-    S.recent.map((_, i) => `<button class="shot" data-backto="${S.recent.length - i}" aria-label="Go back ${S.recent.length - i}"><canvas></canvas></button>`).join("") + (S.keeps.length && S.recent.length ? '<div class="gap"></div>' : "") +
+    S.recent.map((_, i) => `<button class="shot" data-backto="${S.recentAt[i]}" aria-label="Go back to an earlier result"><canvas></canvas></button>`).join("") + (S.keeps.length && S.recent.length ? '<div class="gap"></div>' : "") +
     S.keeps.map((_, i) => `<div class="shot kept" data-recall="${i}" tabindex="0" role="button" aria-label="Kept result ${i + 1}"><canvas></canvas><button class="x" data-drop="${i}" aria-label="Remove kept result ${i + 1}">\u00d7</button></div>`).join("");
   row.querySelectorAll("canvas").forEach((cv, i) => drawShot(cv, [S.home, ...S.recent, ...S.keeps][i]));
   $("#snap").textContent = S.snap ? "Keys snap" : "Keys free"; $("#snap").style.background = S.snap ? "var(--accent)" : "";
@@ -540,6 +544,7 @@ addEventListener("click", e => {
 addEventListener("dblclick", e => { const t = e.target.closest(".tile[data-p]"); if (t && !t.classList.contains("choice") && !e.target.closest(".k")) send(`p ${t.dataset.p} ${def(+t.dataset.p).def}`); });
 addEventListener("keydown", e => {
   if (e.key === "Escape") return closeMenu();
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z" && !e.target.matches?.("input")) { e.preventDefault(); e.stopPropagation(); send(e.shiftKey ? "forward" : "back"); return; }
   const t = document.activeElement, dir = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
   if (t.closest?.("#menu")) { if (dir) { e.preventDefault(); const o = [...document.querySelectorAll("#menu button:not(:disabled)")]; o[wrap(o.indexOf(t) - dir * (e.key.endsWith("Up") || e.key.endsWith("Down") ? 1 : -1), o.length)]?.focus(); } return; }
   if (t.id === "grid" && S) {

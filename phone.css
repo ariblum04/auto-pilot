@@ -87,8 +87,19 @@
 .phone .saved { flex: 1; display: flex; flex-direction: column; gap: 8px; } .phone .saved > p { margin: auto; max-width: 290px; text-align: center; font-size: 14px; line-height: 1.5; color: var(--dim); }
 .phone .setup { display: grid; grid-template-columns: 56px 1fr 44px; gap: 8px 10px; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: 5px; background: var(--well); } .phone .setup.now { border-color: var(--ink); }
 .phone .setup .shot { width: 56px; height: 42px; } .phone .setup .what { display: grid; gap: 3px; } .phone .setup b { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; } .phone .setup span { font-size: 12px; color: var(--dim); }
-.phone .setup input { height: 36px; padding: 0 8px; } .phone .setup [data-do=more] { padding: 0; } .phone .setup .acts { grid-column: 1 / 4; display: grid; grid-template-columns: 1fr 1.8fr; gap: 8px; } .phone .setup .acts button { height: 40px; }
+.phone .setup input { height: 36px; padding: 0 8px; } .phone .setup [data-do=more] { padding: 0; } .phone .setup .acts { grid-column: 1 / 4; display: flex; gap: 6px; } .phone .setup .acts button { height: 40px; padding: 0 6px; flex: 1; } .phone .setup .acts .go { flex: 2; }
 .phone #setupOpen { height: 40px; }
+.phone .sort:not([hidden]) { display: flex; align-items: center; gap: 6px; } .phone .sort span { flex: 1; font-size: 13px; color: var(--dim); } .phone .sort button { min-width: 84px; }
+
+/* The setup being edited, on every page. */
+.phone #editing:not([hidden]) { display: flex; align-items: center; gap: 5px; padding: 5px 5px 5px 10px; border-radius: 6px; background: var(--accent); } #editing div { flex: 1; min-width: 0; } #editing span { display: block; font-size: 11px; line-height: 14px; letter-spacing: -.03em; } #editing b { display: block; font-size: 14px; line-height: 18px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.phone #editing button { height: 36px; padding: 0 8px; font-size: 12.5px; letter-spacing: -.04em; } .phone #editing .quiet { border-color: var(--ink); } #editing [aria-disabled=true] { opacity: .45; }
+.phone .undo { display: none; }
+.phone:has(#editing:not([hidden])) #note { top: calc(env(safe-area-inset-top) + 96px); } #note { pointer-events: none; }
+
+/* History in one row of buttons. */
+.phone #history .bar { flex-wrap: nowrap; } .phone #history .bar h2 { display: none; } .phone #history .bar :is(.quiet, .go) { order: 0; flex: 1 1 auto; font-size: 12px; letter-spacing: -.05em; padding: 0 6px; white-space: nowrap; } .phone #releaseAll[aria-disabled=true] { opacity: .5; }
+.phone #space .bar:has(.heldtag:not([hidden])) .dial { display: none; } .phone #space .bar h2 { flex: 1; }
 
 /* Timeline and mixer. */
 .phone body[data-tab=timeline] #app #timeline, .phone body[data-tab=mixer] #app #mixer { display: flex; min-height: 100%; }
@@ -113,8 +124,8 @@
 
 /* Sideways, the sections scroll and everything else stays put. */
 @media (orientation: landscape) { .phone #partbar { display: none; } .phone :is(#song, #harmony, #pattern, #sound, #effects, #movement) { min-height: 400px; } }
-@media (max-width: 350px) { .phone #tabs button { font-size: 11px; } .phone .profile .pick { font-size: 11px; line-height: 13px; letter-spacing: -.06em; padding: 0 5px; } .phone #partbar .quiet { padding: 0 7px; } .phone #partbar .go { font-size: 11.5px; letter-spacing: -.04em; } .phone #actions > .quiet { width: 42px; } .phone #actions .play { width: 50px; } .phone #actions #randall { font-size: 14px; padding: 0 6px; } .phone #space .bar h2 { font-size: 11px; letter-spacing: -.05em; } .phone #space .bar .go { padding: 0 8px; }  }
-.phone .setup.plain .what { grid-column: 1 / 3; } .phone .setup .acts button:only-child { grid-column: 1 / 3; }
+@media (max-width: 350px) { .phone .setup .acts button { font-size: 11px; letter-spacing: -.05em; padding: 0 3px; } .phone #tabs button { font-size: 11px; } .phone .profile .pick { font-size: 11px; line-height: 13px; letter-spacing: -.06em; padding: 0 5px; } .phone #partbar .quiet { padding: 0 7px; } .phone #partbar .go { font-size: 11.5px; letter-spacing: -.04em; } .phone #actions > .quiet { width: 42px; } .phone #actions .play { width: 50px; } .phone #actions #randall { font-size: 14px; padding: 0 6px; } .phone #space .bar h2 { font-size: 11px; letter-spacing: -.05em; } .phone #space .bar .go { padding: 0 8px; }  }
+.phone .setup.plain .what { grid-column: 1 / 3; }
 
 /* One sound on its own. */
 .phone .hears { gap: 4px; } .phone .hears .quiet { height: 40px; font-size: 12.5px; letter-spacing: -.05em; padding: 0 3px; } .phone .hears [data-repeat] { padding: 0 6px; }

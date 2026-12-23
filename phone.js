@@ -7,6 +7,7 @@
   const small = matchMedia("(max-width: 999px)").matches;
   if (small) root.classList.add("phone");
 
+  window.Phone = Phone;      // so that the shared files can tell they are on a phone
   let noteTimer = 0;
   Phone.note = text => { const n = get("note"); n.textContent = text; n.hidden = false; clearTimeout(noteTimer); noteTimer = setTimeout(() => { n.hidden = true; }, 6000); };
 
@@ -52,8 +53,8 @@
       const act = el("div", "actions"); get("tabs").before(act);
       act.append(document.querySelector("[data-play]"), get("back"), get("fwd"), get("randall"));
       const arrow = d => `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${d}"/></svg>`;
-      get("back").innerHTML = arrow("M8 4 3.5 8.5 8 13M4 8.5h8a4.5 4.5 0 0 1 0 9H9"); get("back").setAttribute("aria-label", "Back to the last result");
-      get("fwd").innerHTML = arrow("M12 4l4.5 4.5L12 13M16 8.5H8a4.5 4.5 0 0 0 0 9h3"); get("fwd").setAttribute("aria-label", "Forward again");
+      get("back").innerHTML = arrow("M8 4 3.5 8.5 8 13M4 8.5h8a4.5 4.5 0 0 1 0 9H9"); get("back").setAttribute("aria-label", "Undo");
+      get("fwd").innerHTML = arrow("M12 4l4.5 4.5L12 13M16 8.5H8a4.5 4.5 0 0 0 0 9h3"); get("fwd").setAttribute("aria-label", "Redo");
       const style = get("style");
       style.innerHTML = '<div id="files"><button class="quiet" id="savesetup">Save setup</button><button class="quiet" id="sendmidi">Send MIDI</button></div>';
       style.prepend(get("profile"), document.querySelector(".limit"));
@@ -125,7 +126,7 @@
     let quiet = "";
     const silence = () => { const why = M?.run ? whyQuiet() : ""; if (why === quiet) return; quiet = why; get("output").classList.toggle("why", !!why); if (why) Phone.note(why + "."); };
 
-    const loop = () => { requestAnimationFrame(loop); if (document.hidden || !get("partbar") || !S || !D) return; partbar(); steps(); silence(); };
+    const loop = () => { requestAnimationFrame(loop); if (document.hidden || !get("partbar") || !S || !D) return; partbar(); steps(); silence(); Phone.showEditing?.(); };
     addEventListener("load", () => requestAnimationFrame(loop));
 
     // Leave out what only makes sense beside Live or a MIDI controller.
