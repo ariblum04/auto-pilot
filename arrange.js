@@ -109,7 +109,7 @@ function drawMeters() {
 }
 const page = $("#page");
 if (page) {
-  page.innerHTML = '<button data-page="edit" aria-pressed="true" data-tip="Harmony, patterns, sound and effects">Edit</button><button data-page="arrange" aria-pressed="false" data-tip="The timeline and the mixer">Arrange</button><button data-page="setups" aria-pressed="false" data-tip="Save, name and open whole setups">Setups</button>';
+  page.innerHTML = '<button data-page="edit" aria-pressed="true" data-tip="Harmony, patterns, sound and effects">Edit</button><button data-page="arrange" aria-pressed="false" data-tip="The timeline and the mixer">Arrange</button><button data-page="setups" aria-pressed="false" data-tip="Save, name and open whole setups">Setups</button><button data-page="export" aria-pressed="false" data-tip="Turn this into loops in Live\'s Session View">Export</button>';
   page.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $("#app").dataset.page = b.dataset.page; page.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); render(); renderArrange(); });
 }
 (function loop() { requestAnimationFrame(loop); if (S && D && M && !document.hidden && mixMade) { if (timeBox) drawTime(); drawMeters(); } })();

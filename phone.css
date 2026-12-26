@@ -8,7 +8,7 @@
 .phone #app > * { flex: none; }
 .phone #tip, .phone #learn, .phone #link, .phone #snap { display: none !important; }
 
-.phone #top { height: 34px; } .phone .brand h1 { font-size: 18px; } .phone .transport { gap: 16px; } .phone #bpm { touch-action: none; min-width: 80px; text-align: right; line-height: 34px; } .phone #pos { line-height: 34px; text-align: right; }
+.phone #top { height: 34px; } .phone #top .brand h1 { position: static; width: auto; height: auto; overflow: visible; clip-path: none; font-size: 18px; } .phone .transport { gap: 16px; } .phone #bpm { touch-action: none; min-width: 80px; text-align: right; line-height: 34px; } .phone #pos { line-height: 34px; text-align: right; }
 
 .phone #parts { grid-template-columns: repeat(6, 1fr); gap: 5px; }
 .phone #parts > div { height: 52px; padding: 6px 5px 5px; grid-template-rows: 16px 1fr; gap: 3px; }
@@ -40,7 +40,7 @@
 .phone #style { flex-direction: row; flex-wrap: wrap; align-items: center; } .phone #files { width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; } .phone #files .quiet { padding: 0; } .phone #view { height: 36px; } .phone #view button { padding: 0 12px; }
 .phone .profile { width: 100%; } .phone .profile .pick { flex: 1 1 0; height: 42px; font-size: 12.5px; line-height: 16px; letter-spacing: -.06em; padding: 0 7px; } .phone .profile .pick span { text-align: left; white-space: normal; text-overflow: clip; } .phone .blend { flex: 0 0 54px; height: 42px; }
 .phone .limit { height: 36px; flex: 1; } .phone .limit > span { font-size: 13px; } .phone .limit .code { flex: 1; width: auto; height: 24px; }
-.phone #space .tiles { --n: 4; }
+.phone #space .tiles { --n: 3; }
 .phone #history .bar .quiet { padding: 0 9px; } .phone #history .row { height: 50px; flex: none; overflow-x: auto; padding-top: 6px; scrollbar-width: none; } .phone .shot .x { display: block; width: 22px; height: 22px; line-height: 20px; font-size: 14px; }
 .phone #output .bar { min-height: 20px; } .phone #output .pic { min-height: 24px; } .phone #offline { margin: 0 auto 0 0; font-size: 12px; color: var(--dim); }
 
@@ -99,7 +99,7 @@
 
 /* History in one row of buttons. */
 .phone #history .bar { flex-wrap: nowrap; } .phone #history .bar h2 { display: none; } .phone #history .bar :is(.quiet, .go) { order: 0; flex: 1 1 auto; font-size: 12px; letter-spacing: -.05em; padding: 0 6px; white-space: nowrap; } .phone #releaseAll[aria-disabled=true] { opacity: .5; }
-.phone #space .bar:has(.heldtag:not([hidden])) .dial { display: none; } .phone #space .bar h2 { flex: 1; }
+.phone #space .bar:has(.heldtag:not([hidden])) .dial { display: none; } .phone #space .bar h2 { flex: none; margin-right: auto; }
 
 /* Timeline and mixer. */
 .phone body[data-tab=timeline] #app #timeline, .phone body[data-tab=mixer] #app #mixer { display: flex; min-height: 100%; }

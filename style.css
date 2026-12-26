@@ -65,7 +65,7 @@ svg { display: block; fill: none; stroke: currentColor; }
 main { display: grid; gap: 8px; min-height: 0; grid-template-columns: repeat(24, minmax(0, 1fr)); grid-template-rows: 276px minmax(0, 1fr) 96px 80px; }
 #harmony { grid-column: 1 / 10; } #pattern { grid-column: 10 / 25; }
 #sound { grid-column: 1 / 8; } #effects { grid-column: 8 / 19; } #movement { grid-column: 19 / 25; }
-#dub { grid-column: 1 / -1; order: 1; } #space { grid-column: 1 / 13; } #history { grid-column: 13 / 21; } #output { grid-column: 21 / 25; }
+#dub { grid-column: 1 / -1; order: 1; } #space { grid-column: 1 / 14; } #history { grid-column: 14 / 21; } #output { grid-column: 21 / 25; }
 section { padding: 9px 10px; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
 section.locked { background: repeating-linear-gradient(135deg, rgb(113 90 90 / .3) 0 5px, transparent 5px 10px) var(--panel); }
 .bar { display: flex; align-items: center; gap: 7px; height: 24px; flex: none; }
@@ -127,7 +127,7 @@ section.locked { background: repeating-linear-gradient(135deg, rgb(113 90 90 / .
 .block.locked { background: repeating-linear-gradient(135deg, rgb(113 90 90 / .4) 0 5px, transparent 5px 10px); }
 .block h3 { display: flex; align-items: center; justify-content: space-between; height: 18px; font-weight: 500; font-size: 12px; color: var(--dim); }
 
-#space .tiles { --n: 8; } #history .row { display: flex; gap: 6px; flex: 1; align-items: stretch; }
+#space .tiles { --n: 9; } #history .row { display: flex; gap: 6px; flex: 1; align-items: stretch; }
 .shot { position: relative; width: 52px; flex: none; background: var(--well); border-radius: 4px; padding: 4px; }
 .shot canvas { height: 100%; } .shot.home { box-shadow: inset 0 0 0 1.5px var(--ink); } #history .row .quiet { align-self: center; } .shot.kept { background: var(--accent); } .shot:hover { box-shadow: inset 0 0 0 1px var(--ink); }
 .shot .x { position: absolute; top: -4px; right: -4px; width: 15px; height: 15px; border-radius: 50%; background: var(--ink); color: var(--bg); font-size: 11px; line-height: 14px; display: none; } .shot:hover .x { display: block; }
@@ -169,7 +169,7 @@ section.locked { background: repeating-linear-gradient(135deg, rgb(113 90 90 / .
 
 /* The Arrange page: timeline and mixer. */
 #app:not([data-page=arrange]) :is(#timeline, #mixer) { display: none; }
-#app[data-page=arrange] main > section:not(#timeline, #mixer), #app[data-page=setups] main > section:not(#shelf), #app:not([data-page=setups]) #shelf { display: none; } #app[data-page=arrange] main { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) 356px; }
+#app[data-page=arrange] main > section:not(#timeline, #mixer), #app[data-page=setups] main > section:not(#shelf), #app[data-page=export] main > section:not(#loops), #app:not([data-page=setups]) #shelf, #app:not([data-page=export]) #loops { display: none; } #app[data-page=arrange] main { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) 356px; }
 #page button { padding: 0 8px; }
 #timeline .quiet[aria-pressed=true] { background: var(--accent); } #timeline #timeOn { min-width: 42px; } #timeline #timeLoop { min-width: 92px; } #timeline .steps span { min-width: 66px; } #timeLong { margin-right: 6px; }
 #timeline .pic { min-height: 180px; } #timeline.idle .pic { opacity: .45; } #timeMap { cursor: cell; }
@@ -226,3 +226,13 @@ html #sound.tape .rec + .tiles .tile:first-child .v.v { font-size: 11.6px; lette
 #song.editing { background: var(--accent); } #song.editing .ask { border-style: solid; } #song.editing .ask span { color: var(--ink); } #song.editing .quiet { border-color: var(--ink); } #song.editing .go[aria-disabled=true] { opacity: .4; }
 #shelf .bar .seg { height: 26px; } #shelf .seg button { min-width: 62px; }
 .phone #history { height: auto; } .phone #history .bar { flex-wrap: wrap; height: auto; } .phone #history .bar h2 { flex: 1 0 60%; } .phone #history .bar .quiet { order: 1; flex: 1 0 auto; }
+
+/* The Export page: one clip per instrument, drawn the way Session View shows a row. */
+#app[data-page=export] main { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr); } #top .brand h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } #top .pick { max-width: 150px; }
+#loops { gap: 14px; } #loops .set { flex: none; display: grid; grid-template-columns: 116px max-content minmax(0, 1fr); gap: 9px 14px; align-items: center; } #loops .set > span { font-weight: 600; } #loops .set p { margin: 0; color: var(--dim); } #loops .set .text { width: 320px; } #loops .set .seg { justify-self: start; }
+#loops .seg button { min-width: 48px; } #loops .seg button[data-best]:not([aria-pressed=true]) { border: 1px dashed var(--faint); } #loops .seg[aria-disabled=true] { opacity: .45; }
+.cliprow { flex: 1; min-height: 0; max-height: 460px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.clip { display: flex; flex-direction: column; gap: 6px; min-height: 0; padding: 8px 9px 9px; border: 1px solid var(--line); border-radius: 5px; background: var(--well); text-align: left; } .clip b { font-size: 13px; } .clip small { font-size: 11px; color: var(--dim); } .clip canvas { flex: 1; min-height: 0; height: 100%; }
+button.clip:hover { border-color: var(--faint); } .clip:is(.on, [aria-pressed=true]) { background: var(--accent); border-color: var(--ink); } .clip:is(.on, [aria-pressed=true]) small { color: var(--ink); } .clip[aria-disabled=true] { opacity: .5; cursor: default; }
+#loops .run { flex: none; display: flex; align-items: center; gap: 14px; min-height: 40px; } #loops .run .go.wide { height: 40px; padding: 0 20px; font-size: 14px; } #loops .run .go[aria-disabled=true] { opacity: .45; } #loops .run p { margin: 0; line-height: 1.45; } #loops .run p b { font-weight: 600; } #loops .run .code { width: 260px; height: 20px; flex: none; background: repeating-linear-gradient(90deg, var(--faint) 0 1.5px, transparent 1.5px 4px); position: relative; } #loops .run .code i { position: absolute; inset: 0 auto 0 0; width: var(--x); background: repeating-linear-gradient(90deg, var(--ink) 0 1.5px, var(--panel) 1.5px 4px); }
+#loops .run .grow { flex: 1; }
